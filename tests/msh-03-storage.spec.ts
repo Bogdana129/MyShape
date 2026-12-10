@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mergeCatalog } from "../src/lib/catalog";
 import {
   STORAGE_KEY,
   createEmptyState,
@@ -7,40 +8,12 @@ import {
   saveState,
 } from "../src/lib/storage";
 import type { AppState } from "../src/types/domain";
+import { MemoryStorage } from "./helpers/memory-storage";
 
 // Критерії MSH-03 з docs/ACCEPTANCE_CRITERIA.md.
 // Номер MSH-03.N — N-й пункт розділу MSH-03.
 // Тести перевіряють функції напряму, без браузера: сховище замінене
 // об'єктом у пам'яті, а «перезавантаження» — новим викликом loadState.
-
-/** Сховище в пам'яті з тим самим інтерфейсом, що й localStorage. */
-class MemoryStorage implements Storage {
-  private readonly items = new Map<string, string>();
-
-  get length(): number {
-    return this.items.size;
-  }
-
-  clear(): void {
-    this.items.clear();
-  }
-
-  getItem(key: string): string | null {
-    return this.items.get(key) ?? null;
-  }
-
-  key(index: number): string | null {
-    return [...this.items.keys()][index] ?? null;
-  }
-
-  removeItem(key: string): void {
-    this.items.delete(key);
-  }
-
-  setItem(key: string, value: string): void {
-    this.items.set(key, String(value));
-  }
-}
 
 function filledState(): AppState {
   return {
@@ -110,9 +83,10 @@ test.describe("MSH-03. Локальне сховище", () => {
     saveState(state, storage);
     const reloaded = loadState(storage);
 
-    expect(reloaded).toEqual(state);
+    // Після MSH-04 до продуктів завжди додається каталог.
+    expect(reloaded).toEqual({ ...state, products: mergeCatalog(state.products) });
     expect(reloaded.profile?.displayName).toBe("Олена");
-    expect(reloaded.products).toHaveLength(1);
+    expect(reloaded.products).toContainEqual(state.products[0]);
     expect(reloaded.foodEntries).toHaveLength(1);
     expect(reloaded.weightEntries).toHaveLength(1);
   });
@@ -179,7 +153,7 @@ test.describe("MSH-03. Локальне сховище", () => {
       expect(result.foodEntries).toEqual([]);
       expect(result.weightEntries).toEqual([]);
       // Погоджене рішення: список продуктів після скидання зберігається.
-      expect(result.products).toEqual(state.products);
+      expect(result.products).toEqual(mergeCatalog(state.products));
     }
   });
 });

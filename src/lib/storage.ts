@@ -1,16 +1,17 @@
+import { mergeCatalog } from "@/lib/catalog";
 import type { AppState } from "@/types/domain";
 
 /** Єдиний ключ localStorage для всього стану застосунку. */
 export const STORAGE_KEY = "myshape.v1";
 
 /**
- * Безпечний порожній стан: без профілю, з порожніми журналами.
- * Каталог продуктів (MSH-04) підставляється тут.
+ * Безпечний порожній стан: без профілю, з порожніми журналами
+ * і з копією початкового каталогу продуктів.
  */
 export function createEmptyState(): AppState {
   return {
     profile: null,
-    products: [],
+    products: mergeCatalog([]),
     foodEntries: [],
     weightEntries: [],
   };
@@ -67,7 +68,11 @@ export function loadState(
       return createEmptyState();
     }
     const parsed: unknown = JSON.parse(raw);
-    return isAppState(parsed) ? parsed : createEmptyState();
+    if (!isAppState(parsed)) {
+      return createEmptyState();
+    }
+    // Каталог завжди повний і незмінний; власні продукти зберігаються.
+    return { ...parsed, products: mergeCatalog(parsed.products) };
   } catch {
     return createEmptyState();
   }
