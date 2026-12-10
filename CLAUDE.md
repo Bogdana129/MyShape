@@ -20,15 +20,29 @@ MyShape — вебзастосунок для контролю харчуван�
 
 | Шлях | Призначення | Стан |
 | --- | --- | --- |
-| `src/app/` | сторінки й спільний макет (`layout.tsx`, `page.tsx`, `globals.css`) | є, поки що шаблон Create Next App |
-| `src/app/profile`, `products`, `diary`, `progress` | сторінки розділів `/profile`, `/products`, `/diary`, `/progress` | заплановано (MSH-05) |
-| `src/components/` | компоненти інтерфейсу, зокрема навігація | заплановано (MSH-05) |
-| `src/types/domain.ts` | типи доменної моделі | заплановано (MSH-01) |
-| `src/lib/calories.ts` | розрахунок норми калорій і порцій | заплановано (MSH-02) |
-| `src/lib/storage.ts` | читання / запис / скидання стану | заплановано (MSH-03) |
-| `src/lib/catalog.ts` | початковий каталог продуктів | заплановано (MSH-04) |
+| `src/app/layout.tsx`, `globals.css` | спільний макет: шапка з навігацією, `<main>`, мова `uk`, шрифт Geist з кирилицею | є (MSH-05) |
+| `src/app/page.tsx` | огляд `/`: запрошення заповнити профіль або коротко про профіль | є (MSH-05, MSH-06); норма — MSH-07 |
+| `src/app/profile/page.tsx` | форма профілю та цільової ваги | є (MSH-06) |
+| `src/app/products/page.tsx` | розділ продуктів | каркас (MSH-05); пошук і додавання — MSH-08 |
+| `src/app/diary/page.tsx` | щоденник харчування, без профілю — запрошення | каркас (MSH-05, MSH-06); записи — MSH-09 |
+| `src/app/progress/page.tsx` | прогрес, без профілю — запрошення | каркас (MSH-05, MSH-06); журнал ваги — MSH-12 |
+| `src/components/main-nav.tsx` | навігація між розділами, поточний розділ має `aria-current="page"` | є (MSH-05) |
+| `src/components/profile-form.tsx` | клієнтська форма профілю з поясненнями помилок біля полів | є (MSH-06) |
+| `src/components/profile-required.tsx` | показує вміст лише за наявності профілю, інакше запрошення | є (MSH-06) |
+| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю на огляді; заглушка, поки читається `localStorage` | є (MSH-06) |
+| `src/types/domain.ts` | типи доменної моделі | є (MSH-01) |
+| `src/types/database.ts` | типи бази Supabase, згенеровані через MCP (див. розділ 4) | є |
+| `src/lib/calories.ts` | розрахунок норми калорій і порцій (чисті функції) | є (MSH-02) |
+| `src/lib/storage.ts` | читання / запис / скидання стану; каталог доповнюється під час читання | є (MSH-03, MSH-04) |
+| `src/lib/catalog.ts` | незмінний початковий каталог (19 продуктів) і `mergeCatalog` | є (MSH-04) |
+| `src/lib/profile.ts` | перевірка форми профілю за межами моделі та збереження профілю | є (MSH-06) |
+| `tests/` | Playwright-тести; назви містять номери критеріїв `MSH-XX.N` (N — пункт розділу в `ACCEPTANCE_CRITERIA.md`) | є |
+| `tests/helpers/` | допоміжне для тестів (сховище в пам'яті) | є |
+| `supabase/migrations/` | SQL застосованих міграцій (див. розділ 4) | є |
 | `public/` | статичні файли | є |
 | `docs/` | документація проєкту | є |
+
+Клієнтські компоненти, що читають `localStorage`, рендеряться лише в браузері: `use(browser())` з `react-dom` усередині `<Suspense>` на сторінці (див. `node_modules/next/dist/docs/app/guides/single-page-applications.md`).
 
 Документація:
 - [docs/PROJECT_CONCEPT.md](docs/PROJECT_CONCEPT.md) — концепція, функції MVP і те, що поза межами MVP.
@@ -84,7 +98,7 @@ MyShape — вебзастосунок для контролю харчуван�
 - `npm run start` — запускає зібраний застосунок (після `npm run build`).
 - `npm run lint` — перевірка коду ESLint.
 
-Тестового фреймворку немає. Перевірка ведеться за контрольними значеннями з `docs/ACCEPTANCE_CRITERIA.md` — вручну в браузері або тимчасовим скриптом.
+- `npx playwright test` — тести Playwright за критеріями з `docs/ACCEPTANCE_CRITERIA.md`, лише Chromium. `webServer` сам запускає `npm run dev` на http://localhost:3000; локально вже запущений сервер на цьому порту використовується повторно, тож перед тестами переконайся, що порт 3000 вільний або зайнятий саме MyShape.
 
 ## 6. Правила коду
 
