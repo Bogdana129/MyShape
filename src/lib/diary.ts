@@ -1,0 +1,137 @@
+import { calculatePortion } from "@/lib/calories";
+import { parseOneDecimalInRange } from "@/lib/number-input";
+import type { AppState, FoodEntry, MealType, Product } from "@/types/domain";
+
+/** Прийоми їжі в порядку показу. */
+export const MEAL_TYPES: readonly MealType[] = [
+  "breakfast",
+  "lunch",
+  "dinner",
+  "snack",
+];
+
+export const MEAL_LABELS: Record<MealType, string> = {
+  breakfast: "Сніданок",
+  lunch: "Обід",
+  dinner: "Вечеря",
+  snack: "Перекус",
+};
+
+/** Значення полів форми запису так, як їх ввів користувач. */
+export interface FoodEntryFormValues {
+  date: string;
+  mealType: MealType | "";
+  productId: string;
+  grams: string;
+}
+
+export type FoodEntryField = keyof FoodEntryFormValues;
+
+export type FoodEntryErrors = Partial<Record<FoodEntryField, string>>;
+
+export interface FoodEntryInput {
+  date: string;
+  mealType: MealType;
+  product: Product;
+  grams: number;
+}
+
+export type FoodEntryValidationResult =
+  | { ok: true; input: FoodEntryInput }
+  | { ok: false; errors: FoodEntryErrors };
+
+export const FOOD_ENTRY_ERROR_MESSAGES = {
+  date: "Оберіть дату.",
+  mealType: "Оберіть прийом їжі.",
+  productId: "Оберіть продукт зі списку.",
+  grams: "Вага порції — від 1 до 2000 г, не більше одного знака після коми.",
+} as const satisfies Record<FoodEntryField, string>;
+
+/** Локальна дата у форматі YYYY-MM-DD. */
+export function toLocalDateString(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/** Чи є рядок справжньою календарною датою YYYY-MM-DD. */
+export function isValidDateString(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/** Перевіряє форму запису за межами з docs/DATA_MODEL.md. */
+export function validateFoodEntryForm(
+  values: FoodEntryFormValues,
+  products: readonly Product[],
+): FoodEntryValidationResult {
+  const errors: FoodEntryErrors = {};
+
+  if (!isValidDateString(values.date)) {
+    errors.date = FOOD_ENTRY_ERROR_MESSAGES.date;
+  }
+
+  const mealType = MEAL_TYPES.includes(values.mealType as MealType)
+    ? (values.mealType as MealType)
+    : null;
+  if (!mealType) {
+    errors.mealType = FOOD_ENTRY_ERROR_MESSAGES.mealType;
+  }
+
+  const product = products.find((item) => item.id === values.productId) ?? null;
+  if (!product) {
+    errors.productId = FOOD_ENTRY_ERROR_MESSAGES.productId;
+  }
+
+  const grams = parseOneDecimalInRange(values.grams, 1, 2000);
+  if (grams === null) {
+    errors.grams = FOOD_ENTRY_ERROR_MESSAGES.grams;
+  }
+
+  if (!mealType || !product || grams === null || Object.keys(errors).length > 0) {
+    return { ok: false, errors };
+  }
+  return { ok: true, input: { date: values.date, mealType, product, grams } };
+}
+
+/** Новий запис зі знімком назви й нутрієнтів продукту на момент додавання. */
+export function createFoodEntry(
+  input: FoodEntryInput,
+  now: Date = new Date(),
+  createId: () => string = () => crypto.randomUUID(),
+): FoodEntry {
+  return {
+    id: createId(),
+    date: input.date,
+    mealType: input.mealType,
+    productId: input.product.id,
+    productName: input.product.name,
+    grams: input.grams,
+    ...calculatePortion(input.product, input.grams),
+    createdAt: now.toISOString(),
+  };
+}
+
+/** Додає запис до щоденника. Решта стану не змінюється. */
+export function addFoodEntry(state: AppState, entry: FoodEntry): AppState {
+  return { ...state, foodEntries: [...state.foodEntries, entry] };
+}
+
+/** Записи обраної дати в порядку додавання. */
+export function entriesForDate(
+  entries: readonly FoodEntry[],
+  date: string,
+): FoodEntry[] {
+  return entries
+    .filter((entry) => entry.date === date)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}

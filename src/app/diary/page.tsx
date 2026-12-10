@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DiaryView } from "@/components/diary-view";
 import { Loading } from "@/components/loading";
 import { ProfileRequired } from "@/components/profile-required";
 
@@ -8,9 +9,7 @@ export default function DiaryPage() {
       <h1 className="text-2xl font-bold">Щоденник</h1>
       <Suspense fallback={<Loading />}>
         <ProfileRequired>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Тут будуть записи харчування за обраний день.
-          </p>
+          <DiaryView />
         </ProfileRequired>
       </Suspense>
     </section>
