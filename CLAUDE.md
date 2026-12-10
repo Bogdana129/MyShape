@@ -40,7 +40,10 @@ MyShape — вебзастосунок для контролю харчуван�
 
 - Проєкт Supabase `ajgbrnomttsowbmmipsg`. Він підключений як MCP-сервер `supabase` через `.mcp.json`.
 - **Стан:** схему створено, але застосунок до бази не підключений. Джерелом даних і далі лишається `localStorage`. Пакета `@supabase/supabase-js`, змінних середовища й клієнтського коду немає.
-- **Застосовані міграції:** `create_food_diary_tables` (2026-12-06). Її SQL у репозиторії не збережено, актуальну схему дивись через MCP (`list_tables`).
+- **Застосовані міграції** (SQL кожної збережено в `supabase/migrations/<версія>_<назва>.sql`, версія збігається з версією в базі):
+  - `20261206184057` `create_food_diary_tables` — `user_profile`, `products`, `food_entries`;
+  - `20261210084016` `create_weight_entries` — `weight_entries`.
+- **Типи бази:** `src/types/database.ts`, згенеровані через MCP (`generate_typescript_types`). Файл не редагуй вручну: після кожної міграції генеруй його заново. Колонки з переліками там мають тип `string`; точні переліки беруться з `src/types/domain.ts`.
 
 Таблиці схеми `public`:
 
@@ -49,6 +52,7 @@ MyShape — вебзастосунок для контролю харчуван�
 | `user_profile` | `UserProfile` | `id uuid`; лише один рядок (унікальний індекс `user_profile_singleton`) |
 | `products` | `Product` | `id text`; у каталожних продуктів `id` починається з `catalog-` і `source = 'catalog'` |
 | `food_entries` | `FoodEntry` | `id uuid`; `product_id text → products.id`, `on delete restrict`; індекси за `date` і `product_id` |
+| `weight_entries` | `WeightEntry` | `id uuid`; `date` унікальна (`weight_entries_date_key`): одна дата — один запис, повторне збереження — `upsert` за `date`; зовнішніх ключів немає |
 
 Відповідність доменній моделі:
 - Назви колонок — у `snake_case` від полів TypeScript (`caloriesPer100g` → `calories_per_100g`, `mealType` → `meal_type`).
@@ -58,16 +62,20 @@ MyShape — вебзастосунок для контролю харчуван�
 
 Свідомо відсутнє:
 - `CaloriePlan`, `DailySummary` і `WeightProgress` — вони обчислюються і не зберігаються.
-- Таблиця `weight_entries` для `WeightEntry` поки не створена.
-- Колонки `user_id` поки немає в жодній таблиці.
+- Колонки `user_id` поки немає в жодній таблиці, тож зв'язки профілю з `food_entries` і `weight_entries` у базі не відображено.
+- `food_entries.product_name` не має `check`-межі довжини 1–80 (обмеження `food_entries_product_name_check` обговорене, але свідомо не застосоване).
+- Незмінність каталожних продуктів і оновлення `current_weight_kg` після зважування забезпечує застосунок, а не база: тригерів немає.
 - RLS увімкнено на всіх таблицях без політик, тож через ключ `anon` доступу немає. Політики додаються разом із `user_id` і автентифікацією.
 - Каталог продуктів у базі не заповнено.
+
+Відоме зауваження перевірки безпеки: функція `public.rls_auto_enable()` (`SECURITY DEFINER`) не з наших міграцій, і її можуть викликати ролі `anon` і `authenticated`. Її поки не змінено.
 
 Правила роботи з базою:
 - Перед зміною схеми переглянь наявні таблиці.
 - Схему змінюй лише міграцією (`apply_migration`). Спершу покажи мені повний SQL і застосовуй тільки після мого явного дозволу.
 - Нові таблиці й колонки беруть назви, типи та межі з `docs/DATA_MODEL.md`.
 - RLS залишай увімкненим на кожній новій таблиці.
+- Після застосування міграції збережи її SQL у `supabase/migrations/` з версією з `list_migrations` і перегенеруй `src/types/database.ts`. Старі міграції повторно не запускай.
 
 ## 5. Команди
 
