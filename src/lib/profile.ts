@@ -4,6 +4,7 @@ import type {
   Sex,
   UserProfile,
 } from "@/types/domain";
+import { parseIntegerInRange, parseOneDecimalInRange } from "@/lib/number-input";
 
 /** Рівні активності в порядку показу. */
 export const ACTIVITY_LEVELS: readonly ActivityLevel[] = [
@@ -58,26 +59,6 @@ export const PROFILE_ERROR_MESSAGES = {
   activityLevel: "Оберіть рівень активності.",
 } as const satisfies Record<ProfileField, string>;
 
-/** Ціле число в межах або null. */
-function parseInteger(raw: string, min: number, max: number): number | null {
-  const text = raw.trim();
-  if (!/^\d+$/.test(text)) {
-    return null;
-  }
-  const value = Number(text);
-  return value >= min && value <= max ? value : null;
-}
-
-/** Число з не більше ніж одним знаком після коми (кома або крапка) в межах або null. */
-function parseOneDecimal(raw: string, min: number, max: number): number | null {
-  const text = raw.trim().replace(",", ".");
-  if (!/^\d+(\.\d)?$/.test(text)) {
-    return null;
-  }
-  const value = Number(text);
-  return value >= min && value <= max ? value : null;
-}
-
 /** Перевіряє форму за межами з docs/DATA_MODEL.md. */
 export function validateProfileForm(
   values: ProfileFormValues,
@@ -94,22 +75,22 @@ export function validateProfileForm(
     errors.sex = PROFILE_ERROR_MESSAGES.sex;
   }
 
-  const ageYears = parseInteger(values.ageYears, 16, 80);
+  const ageYears = parseIntegerInRange(values.ageYears, 16, 80);
   if (ageYears === null) {
     errors.ageYears = PROFILE_ERROR_MESSAGES.ageYears;
   }
 
-  const heightCm = parseInteger(values.heightCm, 120, 230);
+  const heightCm = parseIntegerInRange(values.heightCm, 120, 230);
   if (heightCm === null) {
     errors.heightCm = PROFILE_ERROR_MESSAGES.heightCm;
   }
 
-  const currentWeightKg = parseOneDecimal(values.currentWeightKg, 30, 300);
+  const currentWeightKg = parseOneDecimalInRange(values.currentWeightKg, 30, 300);
   if (currentWeightKg === null) {
     errors.currentWeightKg = PROFILE_ERROR_MESSAGES.currentWeightKg;
   }
 
-  const targetWeightKg = parseOneDecimal(values.targetWeightKg, 30, 300);
+  const targetWeightKg = parseOneDecimalInRange(values.targetWeightKg, 30, 300);
   if (targetWeightKg === null) {
     errors.targetWeightKg = PROFILE_ERROR_MESSAGES.targetWeightKg;
   }
