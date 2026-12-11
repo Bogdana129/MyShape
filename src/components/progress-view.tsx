@@ -4,7 +4,9 @@ import { use, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { toLocalDateString } from "@/lib/diary";
 import { loadState, saveState } from "@/lib/storage";
+import { WeightProgressCard } from "@/components/weight-progress-card";
 import {
+  calculateWeightProgress,
   formatDate,
   saveWeightEntry,
   sortWeightEntries,
@@ -45,6 +47,9 @@ export function ProgressView() {
   const [saved, setSaved] = useState(false);
 
   const entries = sortWeightEntries(state.weightEntries);
+  const progress = state.profile
+    ? calculateWeightProgress(state.profile, state.weightEntries)
+    : null;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,6 +69,8 @@ export function ProgressView() {
 
   return (
     <div className="flex flex-col gap-8">
+      {progress && <WeightProgressCard progress={progress} />}
+
       <section aria-labelledby="weight-form-title" className="flex flex-col gap-3">
         <h2 id="weight-form-title" className="text-lg font-semibold">Додати зважування</h2>
         <form noValidate onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">

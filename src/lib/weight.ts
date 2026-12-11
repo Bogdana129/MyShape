@@ -1,6 +1,12 @@
+import { roundToOneDecimal } from "@/lib/calories";
 import { isValidDateString } from "@/lib/diary";
 import { parseOneDecimalInRange } from "@/lib/number-input";
-import type { AppState, WeightEntry } from "@/types/domain";
+import type {
+  AppState,
+  UserProfile,
+  WeightEntry,
+  WeightProgress,
+} from "@/types/domain";
 
 /** Значення полів форми зважування так, як їх ввів користувач. */
 export interface WeightFormValues {
@@ -92,6 +98,41 @@ export function saveWeightEntry(
 /** Журнал від давнішої дати до новішої. */
 export function sortWeightEntries(entries: readonly WeightEntry[]): WeightEntry[] {
   return [...entries].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * Прогрес до цілі: остання вага — запис із найбільшою датою, різниця до цілі
+ * та зміна від найдавнішого запису. Без записів різниці — null, а не 0.
+ */
+export function calculateWeightProgress(
+  profile: UserProfile,
+  entries: readonly WeightEntry[],
+): WeightProgress {
+  const sorted = sortWeightEntries(entries);
+  const first = sorted.at(0);
+  const latest = sorted.at(-1);
+
+  return {
+    targetWeightKg: profile.targetWeightKg,
+    latestWeightKg: latest ? latest.weightKg : null,
+    remainingKg: latest
+      ? roundToOneDecimal(latest.weightKg - profile.targetWeightKg)
+      : null,
+    changeFromStartKg:
+      latest && first ? roundToOneDecimal(latest.weightKg - first.weightKg) : null,
+    entries: sorted,
+  };
+}
+
+/** Різниця ваги зі знаком: «+3 кг», «−2 кг», «0 кг». */
+export function formatSignedKg(value: number): string {
+  if (value > 0) {
+    return `+${value} кг`;
+  }
+  if (value < 0) {
+    return `−${Math.abs(value)} кг`;
+  }
+  return "0 кг";
 }
 
 /** Дата YYYY-MM-DD у вигляді ДД.ММ.РРРР. */
