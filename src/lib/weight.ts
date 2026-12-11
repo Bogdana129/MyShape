@@ -1,5 +1,6 @@
 import { roundToOneDecimal } from "@/lib/calories";
 import { isValidDateString } from "@/lib/diary";
+import { createUuid } from "@/lib/id";
 import { parseOneDecimalInRange } from "@/lib/number-input";
 import type {
   AppState,
@@ -60,7 +61,7 @@ export function saveWeightEntry(
   input: WeightInput,
   today: string,
   now: Date = new Date(),
-  createId: () => string = () => crypto.randomUUID(),
+  createId: () => string = createUuid,
 ): AppState {
   const existing = state.weightEntries.find((entry) => entry.date === input.date);
   const weightEntries: WeightEntry[] = existing

@@ -4,6 +4,7 @@ import type {
   Sex,
   UserProfile,
 } from "@/types/domain";
+import { createUuid } from "@/lib/id";
 import { parseIntegerInRange, parseOneDecimalInRange } from "@/lib/number-input";
 
 /** Рівні активності в порядку показу. */
@@ -156,7 +157,7 @@ export function saveProfile(
   state: AppState,
   input: ProfileInput,
   now: Date = new Date(),
-  createId: () => string = () => crypto.randomUUID(),
+  createId: () => string = createUuid,
 ): AppState {
   return {
     ...state,

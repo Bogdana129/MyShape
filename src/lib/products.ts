@@ -1,3 +1,4 @@
+import { createUuid } from "@/lib/id";
 import {
   parseIntegerInRange,
   parseOneDecimalInRange,
@@ -111,7 +112,7 @@ export function validateProductForm(
 export function addCustomProduct(
   state: AppState,
   input: ProductInput,
-  createId: () => string = () => crypto.randomUUID(),
+  createId: () => string = createUuid,
 ): { state: AppState; product: Product } {
   const product: Product = { id: createId(), ...input, source: "custom" };
   return { state: { ...state, products: [...state.products, product] }, product };

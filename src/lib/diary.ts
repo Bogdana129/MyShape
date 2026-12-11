@@ -1,4 +1,5 @@
 import { calculatePortion, roundToOneDecimal } from "@/lib/calories";
+import { createUuid } from "@/lib/id";
 import { parseOneDecimalInRange } from "@/lib/number-input";
 import type {
   AppState,
@@ -113,7 +114,7 @@ export function validateFoodEntryForm(
 export function createFoodEntry(
   input: FoodEntryInput,
   now: Date = new Date(),
-  createId: () => string = () => crypto.randomUUID(),
+  createId: () => string = createUuid,
 ): FoodEntry {
   return {
     id: createId(),
