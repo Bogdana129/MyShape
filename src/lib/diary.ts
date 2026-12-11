@@ -132,6 +132,81 @@ export function addFoodEntry(state: AppState, entry: FoodEntry): AppState {
   return { ...state, foodEntries: [...state.foodEntries, entry] };
 }
 
+export interface FoodEntryChanges {
+  /** Нова вага порції як введений текст. */
+  grams: string;
+  mealType: MealType | "";
+}
+
+export type FoodEntryUpdateResult =
+  | { ok: true; state: AppState }
+  | { ok: false; errors: Partial<Record<"grams" | "mealType", string>> };
+
+export const PRODUCT_UNAVAILABLE_MESSAGE =
+  "Продукту цього запису більше немає в списку, тож вагу змінити не можна.";
+
+/**
+ * Змінює вагу порції та/або прийом їжі запису. Зміна грамів перераховує
+ * знімок із поточного продукту за productId; зміна лише прийому їжі знімок не чіпає.
+ */
+export function updateFoodEntry(
+  state: AppState,
+  entryId: string,
+  changes: FoodEntryChanges,
+): FoodEntryUpdateResult {
+  const entry = state.foodEntries.find((item) => item.id === entryId);
+  if (!entry) {
+    return { ok: true, state };
+  }
+
+  const errors: Partial<Record<"grams" | "mealType", string>> = {};
+  const grams = parseOneDecimalInRange(changes.grams, 1, 2000);
+  if (grams === null) {
+    errors.grams = FOOD_ENTRY_ERROR_MESSAGES.grams;
+  }
+  const mealType = MEAL_TYPES.includes(changes.mealType as MealType)
+    ? (changes.mealType as MealType)
+    : null;
+  if (!mealType) {
+    errors.mealType = FOOD_ENTRY_ERROR_MESSAGES.mealType;
+  }
+  if (grams === null || !mealType) {
+    return { ok: false, errors };
+  }
+
+  let updated: FoodEntry = { ...entry, mealType };
+  if (grams !== entry.grams) {
+    const product = state.products.find((item) => item.id === entry.productId);
+    if (!product) {
+      return { ok: false, errors: { grams: PRODUCT_UNAVAILABLE_MESSAGE } };
+    }
+    updated = {
+      ...updated,
+      productName: product.name,
+      grams,
+      ...calculatePortion(product, grams),
+    };
+  }
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      foodEntries: state.foodEntries.map((item) =>
+        item.id === entryId ? updated : item,
+      ),
+    },
+  };
+}
+
+/** Видаляє запис щоденника. */
+export function deleteFoodEntry(state: AppState, entryId: string): AppState {
+  return {
+    ...state,
+    foodEntries: state.foodEntries.filter((item) => item.id !== entryId),
+  };
+}
+
 /**
  * Підсумок обраного дня: суми лише з записів цієї дати.
  * Від'ємний залишок означає перевищення норми.

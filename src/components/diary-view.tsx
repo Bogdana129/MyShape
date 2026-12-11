@@ -7,14 +7,18 @@ import {
   MEAL_TYPES,
   addFoodEntry,
   createFoodEntry,
+  deleteFoodEntry,
   entriesForDate,
   summarizeDay,
   toLocalDateString,
+  updateFoodEntry,
   validateFoodEntryForm,
+  type FoodEntryChanges,
   type FoodEntryErrors,
   type FoodEntryField,
 } from "@/lib/diary";
 import { DaySummary } from "@/components/day-summary";
+import { FoodEntryRow } from "@/components/food-entry-row";
 import { calculateCaloriePlan } from "@/lib/calories";
 import { loadState, saveState } from "@/lib/storage";
 import type { AppState, MealType } from "@/types/domain";
@@ -75,6 +79,24 @@ export function DiaryView() {
     setGrams("");
     setErrors({});
     setAdded(`${entry.productName}, ${entry.grams} г — ${entry.calories} ккал`);
+  }
+
+  function handleUpdate(entryId: string, changes: FoodEntryChanges) {
+    const result = updateFoodEntry(loadState(), entryId, changes);
+    if (!result.ok) {
+      return result.errors;
+    }
+    saveState(result.state);
+    setState(result.state);
+    setAdded(null);
+    return null;
+  }
+
+  function handleDelete(entryId: string) {
+    const next = deleteFoodEntry(loadState(), entryId);
+    saveState(next);
+    setState(next);
+    setAdded(null);
   }
 
   return (
@@ -182,21 +204,12 @@ export function DiaryView() {
               ) : (
                 <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
                   {meal.map((entry) => (
-                    <li
+                    <FoodEntryRow
                       key={entry.id}
-                      data-testid="food-entry"
-                      className="flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex flex-col">
-                        <span className="font-medium">{entry.productName}</span>
-                        <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                          {entry.grams} г · Б {entry.protein} · Ж {entry.fat} · В {entry.carbs} г
-                        </span>
-                      </div>
-                      <span data-testid="entry-calories" className="font-semibold">
-                        {entry.calories} ккал
-                      </span>
-                    </li>
+                      entry={entry}
+                      onSave={(changes) => handleUpdate(entry.id, changes)}
+                      onDelete={() => handleDelete(entry.id)}
+                    />
                   ))}
                 </ul>
               )}
