@@ -8,11 +8,14 @@ import {
   addFoodEntry,
   createFoodEntry,
   entriesForDate,
+  summarizeDay,
   toLocalDateString,
   validateFoodEntryForm,
   type FoodEntryErrors,
   type FoodEntryField,
 } from "@/lib/diary";
+import { DaySummary } from "@/components/day-summary";
+import { calculateCaloriePlan } from "@/lib/calories";
 import { loadState, saveState } from "@/lib/storage";
 import type { AppState, MealType } from "@/types/domain";
 
@@ -49,6 +52,9 @@ export function DiaryView() {
   const [added, setAdded] = useState<string | null>(null);
 
   const dayEntries = entriesForDate(state.foodEntries, date);
+  const summary = state.profile
+    ? summarizeDay(state.foodEntries, date, calculateCaloriePlan(state.profile).targetCalories)
+    : null;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,6 +94,8 @@ export function DiaryView() {
         />
         <FieldError field="date" errors={errors} />
       </div>
+
+      {summary && <DaySummary summary={summary} />}
 
       <section aria-labelledby="add-entry-title" className="flex flex-col gap-3">
         <h2 id="add-entry-title" className="text-lg font-semibold">Додати порцію</h2>

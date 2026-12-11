@@ -1,6 +1,12 @@
-import { calculatePortion } from "@/lib/calories";
+import { calculatePortion, roundToOneDecimal } from "@/lib/calories";
 import { parseOneDecimalInRange } from "@/lib/number-input";
-import type { AppState, FoodEntry, MealType, Product } from "@/types/domain";
+import type {
+  AppState,
+  DailySummary,
+  FoodEntry,
+  MealType,
+  Product,
+} from "@/types/domain";
 
 /** Прийоми їжі в порядку показу. */
 export const MEAL_TYPES: readonly MealType[] = [
@@ -124,6 +130,31 @@ export function createFoodEntry(
 /** Додає запис до щоденника. Решта стану не змінюється. */
 export function addFoodEntry(state: AppState, entry: FoodEntry): AppState {
   return { ...state, foodEntries: [...state.foodEntries, entry] };
+}
+
+/**
+ * Підсумок обраного дня: суми лише з записів цієї дати.
+ * Від'ємний залишок означає перевищення норми.
+ */
+export function summarizeDay(
+  entries: readonly FoodEntry[],
+  date: string,
+  targetCalories: number,
+): DailySummary {
+  const day = entries.filter((entry) => entry.date === date);
+  const sum = (pick: (entry: FoodEntry) => number) =>
+    day.reduce((total, entry) => total + pick(entry), 0);
+
+  const consumedCalories = sum((entry) => entry.calories);
+  return {
+    date,
+    consumedCalories,
+    protein: roundToOneDecimal(sum((entry) => entry.protein)),
+    fat: roundToOneDecimal(sum((entry) => entry.fat)),
+    carbs: roundToOneDecimal(sum((entry) => entry.carbs)),
+    targetCalories,
+    remainingCalories: targetCalories - consumedCalories,
+  };
 }
 
 /** Записи обраної дати в порядку додавання. */
