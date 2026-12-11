@@ -48,7 +48,7 @@ test.describe("MSH-07. Показ добової норми", () => {
     await expectPlan(page, { adjustment: "дефіцит", target: 1871 }, "до збереження");
 
     await page.getByRole("button", { name: "Зберегти профіль" }).click();
-    await expect(page.getByRole("status")).toHaveText("Профіль збережено.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Профіль збережено.");
     // Без перезавантаження й окремої кнопки перерахунку.
     await expectPlan(page, { bmr: 1420, tdee: 2201, adjustment: "утримання", target: 2201 }, "після збереження");
 

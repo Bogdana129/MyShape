@@ -71,7 +71,7 @@ test.describe("MSH-09. Запис у щоденнику харчування", (
     await openDiary(page);
 
     await addEntry(page, { date: "2026-12-10", meal: "lunch", productId: CHICKEN_ID, grams: "150" });
-    await expect(page.getByRole("status")).toContainText("248 ккал");
+    await expect(page.locator("main").getByRole("status")).toContainText("248 ккал");
 
     const lunch = meal(page, "lunch");
     await expect(lunch.getByTestId("food-entry")).toHaveCount(1);
@@ -93,7 +93,7 @@ test.describe("MSH-09. Запис у щоденнику харчування", (
   test("MSH-09.3: у збереженому записі є знімок назви, калорій, білків, жирів і вуглеводів", async ({ page }) => {
     await openDiary(page);
     await addEntry(page, { date: "2026-12-10", meal: "lunch", productId: CHICKEN_ID, grams: "150" });
-    await expect(page.getByRole("status")).toContainText("248 ккал");
+    await expect(page.locator("main").getByRole("status")).toContainText("248 ккал");
 
     const entries = (await readState(page))!.foodEntries;
     expect(entries).toHaveLength(1);
@@ -152,7 +152,7 @@ test.describe("MSH-09. Запис у щоденнику харчування", (
     // Межі 1 і 2000 приймаються.
     for (const grams of ["1", "2000"]) {
       await addEntry(page, { date: "2026-12-10", meal: "breakfast", productId: CHICKEN_ID, grams });
-      await expect(page.getByRole("status"), grams).toContainText(`${grams} г`);
+      await expect(page.locator("main").getByRole("status"), grams).toContainText(`${grams} г`);
     }
     await expect(meal(page, "breakfast").getByTestId("food-entry")).toHaveCount(2);
   });

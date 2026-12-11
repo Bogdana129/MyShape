@@ -108,7 +108,7 @@ test.describe("MSH-08. Пошук і додавання продуктів", () 
 
     await fillProduct(page, VALID);
     await submit(page);
-    await expect(page.getByRole("status")).toHaveText("Продукт «Сирники домашні» додано.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Продукт «Сирники домашні» додано.");
     await expect(list(page).locator('[data-source="custom"]')).toContainText("Сирники домашні");
 
     const saved = (await readState(page))!.products.find((p) => p.name === "Сирники домашні");
@@ -131,7 +131,7 @@ test.describe("MSH-08. Пошук і додавання продуктів", () 
       carbsPer100g: "0.1",
     });
     await submit(page);
-    await expect(page.getByRole("status")).toContainText("додано");
+    await expect(page.locator("main").getByRole("status")).toContainText("додано");
 
     await page.reload();
     await search(page).fill("сирники");
@@ -163,7 +163,7 @@ test.describe("MSH-08. Пошук і додавання продуктів", () 
       const input = page.getByLabel(LABELS[testCase.field], { exact: true });
       await expect(input, testCase.name).toHaveAttribute("aria-invalid", "true");
       await expect(page.locator(`#product-${testCase.field}-error`), testCase.name).toBeVisible();
-      await expect(page.getByRole("status"), testCase.name).toHaveText("");
+      await expect(page.locator("main").getByRole("status"), testCase.name).toHaveText("");
     }
 
     await search(page).fill("");

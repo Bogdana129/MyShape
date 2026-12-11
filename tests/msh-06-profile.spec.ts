@@ -84,7 +84,7 @@ test.describe("MSH-06. Профіль і цільова вага", () => {
     await openProfile(page);
     await fillProfile(page, PROFILE_A);
     await submit(page);
-    await expect(page.getByRole("status")).toHaveText("Профіль збережено.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Профіль збережено.");
 
     const saved = (await storedState(page)).profile;
     expect(saved).toMatchObject({
@@ -115,14 +115,14 @@ test.describe("MSH-06. Профіль і цільова вага", () => {
     await openProfile(page);
     await fillProfile(page, PROFILE_A);
     await submit(page);
-    await expect(page.getByRole("status")).toHaveText("Профіль збережено.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Профіль збережено.");
     const first = (await storedState(page)).profile;
 
     await page.clock.setFixedTime(new Date("2026-12-10T10:30:00.000Z"));
     await page.reload();
     await page.getByLabel(FIELD_LABELS.targetWeightKg).fill("63.5");
     await submit(page);
-    await expect(page.getByRole("status")).toHaveText("Профіль збережено.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Профіль збережено.");
     const state = await storedState(page);
     const second = state.profile;
 
@@ -173,7 +173,7 @@ test.describe("MSH-06. Профіль і цільова вага", () => {
       await expect(input.locator("xpath=..").locator(`#${errorId}`), invalid.name).toBeVisible();
 
       expect(await storedState(page), invalid.name).toBeNull();
-      await expect(page.getByRole("status"), invalid.name).toHaveText("");
+      await expect(page.locator("main").getByRole("status"), invalid.name).toHaveText("");
     }
 
     // Ім’я рівно з 40 символів і межові значення приймаються.
@@ -187,7 +187,7 @@ test.describe("MSH-06. Профіль і цільова вага", () => {
       targetWeightKg: "30",
     });
     await submit(page);
-    await expect(page.getByRole("status")).toHaveText("Профіль збережено.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Профіль збережено.");
     expect((await storedState(page)).profile.displayName).toBe("О".repeat(40));
   });
 
@@ -212,7 +212,7 @@ test.describe("MSH-06. Профіль і цільова вага", () => {
     await expect(page).toHaveURL("/profile");
     await fillProfile(page, PROFILE_A);
     await submit(page);
-    await expect(page.getByRole("status")).toHaveText("Профіль збережено.");
+    await expect(page.locator("main").getByRole("status")).toHaveText("Профіль збережено.");
 
     for (const path of sections) {
       await page.goto(path);
