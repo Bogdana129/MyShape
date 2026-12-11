@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
 import { ProfileRequired } from "@/components/profile-required";
+import { ProgressView } from "@/components/progress-view";
 
 export default function ProgressPage() {
   return (
@@ -8,9 +9,7 @@ export default function ProgressPage() {
       <h1 className="text-2xl font-bold">Прогрес</h1>
       <Suspense fallback={<Loading />}>
         <ProfileRequired>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Тут будуть журнал зважувань і прогрес до цільової ваги.
-          </p>
+          <ProgressView />
         </ProfileRequired>
       </Suspense>
     </section>
