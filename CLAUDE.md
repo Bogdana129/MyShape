@@ -21,28 +21,40 @@ MyShape — вебзастосунок для контролю харчуван�
 | Шлях | Призначення | Стан |
 | --- | --- | --- |
 | `src/app/layout.tsx`, `globals.css` | спільний макет: шапка з навігацією, `<main>`, мова `uk`, шрифт Geist з кирилицею | є (MSH-05) |
-| `src/app/page.tsx` | огляд `/`: запрошення заповнити профіль або коротко про профіль | є (MSH-05, MSH-06); норма — MSH-07 |
-| `src/app/profile/page.tsx` | форма профілю та цільової ваги | є (MSH-06) |
-| `src/app/products/page.tsx` | розділ продуктів | каркас (MSH-05); пошук і додавання — MSH-08 |
-| `src/app/diary/page.tsx` | щоденник харчування, без профілю — запрошення | каркас (MSH-05, MSH-06); записи — MSH-09 |
-| `src/app/progress/page.tsx` | прогрес, без профілю — запрошення | каркас (MSH-05, MSH-06); журнал ваги — MSH-12 |
+| `src/app/page.tsx` | огляд `/`: дані профілю й добова норма або запрошення заповнити профіль | є (MSH-05 – MSH-07) |
+| `src/app/profile/page.tsx` | форма профілю та цільової ваги з добовою нормою | є (MSH-06, MSH-07) |
+| `src/app/products/page.tsx` | пошук продуктів і додавання власних | є (MSH-08) |
+| `src/app/diary/page.tsx` | щоденник: записи дня, підсумок, зміна й видалення; без профілю — запрошення | є (MSH-09 – MSH-11) |
+| `src/app/progress/page.tsx` | журнал зважувань і прогрес до цілі; без профілю — запрошення | є (MSH-12, MSH-13) |
 | `src/components/main-nav.tsx` | навігація між розділами, поточний розділ має `aria-current="page"` | є (MSH-05) |
 | `src/components/profile-form.tsx` | клієнтська форма профілю з поясненнями помилок біля полів | є (MSH-06) |
 | `src/components/profile-required.tsx` | показує вміст лише за наявності профілю, інакше запрошення | є (MSH-06) |
-| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю на огляді; заглушка, поки читається `localStorage` | є (MSH-06) |
+| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді; заглушка, поки читається `localStorage` | є (MSH-06, MSH-07) |
+| `src/components/calorie-plan-card.tsx` | BMR, TDEE, режим і норма калорій з профілю | є (MSH-07) |
+| `src/components/products-browser.tsx` | пошук без урахування регістру, список, форма власного продукту | є (MSH-08) |
+| `src/components/diary-view.tsx`, `food-entry-row.tsx` | вибір дати, додавання порції, групи прийомів їжі; зміна й видалення запису | є (MSH-09, MSH-11) |
+| `src/components/day-summary.tsx` | спожите за день, норма, залишок і позначка перевищення | є (MSH-10) |
+| `src/components/progress-view.tsx`, `weight-progress-card.tsx` | форма й журнал зважувань; остання вага, різниця до цілі, зміна від старту | є (MSH-12, MSH-13) |
 | `src/types/domain.ts` | типи доменної моделі | є (MSH-01) |
 | `src/types/database.ts` | типи бази Supabase, згенеровані через MCP (див. розділ 4) | є |
 | `src/lib/calories.ts` | розрахунок норми калорій і порцій (чисті функції) | є (MSH-02) |
 | `src/lib/storage.ts` | читання / запис / скидання стану; каталог доповнюється під час читання | є (MSH-03, MSH-04) |
 | `src/lib/catalog.ts` | незмінний початковий каталог (19 продуктів) і `mergeCatalog` | є (MSH-04) |
+| `src/lib/number-input.ts` | розбір чисел із полів форм (ціле, один знак після коми, кома або крапка) | є (MSH-08) |
 | `src/lib/profile.ts` | перевірка форми профілю за межами моделі та збереження профілю | є (MSH-06) |
-| `tests/` | Playwright-тести; назви містять номери критеріїв `MSH-XX.N` (N — пункт розділу в `ACCEPTANCE_CRITERIA.md`) | є |
-| `tests/helpers/` | допоміжне для тестів (сховище в пам'яті) | є |
+| `src/lib/products.ts` | пошук за підрядком назви, перевірка й створення власного продукту | є (MSH-08) |
+| `src/lib/diary.ts` | записи щоденника зі знімком, підсумок дня, зміна й видалення записів | є (MSH-09 – MSH-11) |
+| `src/lib/weight.ts` | журнал зважувань (одна дата — один запис, оновлення поточної ваги) і прогрес до цілі | є (MSH-12, MSH-13) |
+| `tests/` | Playwright-тести; назви містять номери критеріїв `MSH-XX.N` (N — пункт розділу в `ACCEPTANCE_CRITERIA.md`) | є (MSH-02 – MSH-13) |
+| `tests/helpers/` | допоміжне для тестів: сховище в пам'яті, контрольні профілі, підготовка стану в браузері | є |
+| `.github/workflows/playwright.yml` | CI: Ubuntu 24.04, Node 24, лише Chromium, тести Playwright | є |
 | `supabase/migrations/` | SQL застосованих міграцій (див. розділ 4) | є |
 | `public/` | статичні файли | є |
 | `docs/` | документація проєкту | є |
 
 Клієнтські компоненти, що читають `localStorage`, рендеряться лише в браузері: `use(browser())` з `react-dom` усередині `<Suspense>` на сторінці (див. `node_modules/next/dist/docs/app/guides/single-page-applications.md`).
+
+У браузерних тестах шукай повідомлення про стан через `page.locator("main").getByRole("status")`: індикатор режиму розробки Next.js теж має `role="status"`.
 
 Документація:
 - [docs/PROJECT_CONCEPT.md](docs/PROJECT_CONCEPT.md) — концепція, функції MVP і те, що поза межами MVP.
