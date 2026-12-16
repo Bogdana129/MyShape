@@ -2,6 +2,8 @@
 
 MVP зберігає стан одного користувача локально. Окремої сутності «користувач» з автентифікацією немає: профіль є єдиним записом налаштувань.
 
+Схема бази Supabase (15 таблиць, багато користувачів, RLS) описана в розділі [База даних Supabase](#база-даних-supabase). Застосунок її поки не використовує; TypeScript-інтерфейси нижче описують стан у `localStorage`.
+
 Дата без часу має формат `YYYY-MM-DD`. Момент часу зберігається як рядок ISO 8601. Ідентифікатори — рядки UUID. Числа ваги та порцій — десяткові кілограми й грами, не рядки.
 
 ## Зв’язки
@@ -281,3 +283,199 @@ export interface AppState {
 - норма = 2798 ккал
 
 Порція 150 г продукту з 165 ккал, 31 г білка, 3.6 г жиру і 0 г вуглеводів на 100 г дає знімок: 248 ккал, 46.5 г білка, 5.4 г жиру, 0 г вуглеводів.
+
+## База даних Supabase
+
+Схема `public` проєкту Supabase після міграції `20261216091511_extend_schema_to_15_tables` (MSH-14). Застосунок до бази ще не підключений, тому TypeScript-інтерфейси вище не змінювалися; типи рядків бази — у `src/types/database.ts` (генеруються, вручну не редагуються).
+
+Загальні правила:
+
+- Первинні ключі — `uuid` (`gen_random_uuid()`), крім `products.id` (`text`): каталожні `id` — стабільні рядки `catalog-*`.
+- Назви колонок — `snake_case` від полів TypeScript. Дати — `date`, моменти — `timestamptz`, калорії та цілі — `integer`, вага, грами й нутрієнти — `numeric` з одним знаком після коми.
+- Межі й переліки з розділу «Сутності» задано `check`-обмеженнями; рядки перевіряються після `btrim`.
+- `created_at` є в усіх таблицях; `updated_at` — у таблицях, рядки яких змінюються, і його ставить тригер `set_updated_at`.
+- Користувач — `auth.users`. Профіль прив'язаний до нього через `profiles.user_id`, а решта власних даних — через `user_id → profiles.user_id`. Видалення користувача каскадно видаляє всі його дані; каталог і довідники лишаються.
+- RLS увімкнено на всіх таблицях. Власні дані доступні лише власнику (`user_id = auth.uid()`), довідники й каталог — лише для читання.
+
+### Таблиці
+
+| Таблиця | Сутність | Колонки (крім `id`, `created_at`, `updated_at`) | Обмеження |
+| --- | --- | --- | --- |
+| `profiles` | `UserProfile` | `user_id`, `display_name`, `sex`, `age_years`, `height_cm`, `current_weight_kg`, `target_weight_kg`, `activity_level` | межі `UserProfile`; `unique (user_id)` |
+| `goals` | ціль ваги | `user_id`, `goal_type` (`lose`, `maintain`, `gain`), `start_weight_kg`, `target_weight_kg`, `start_date`, `target_date`, `status` (`active`, `achieved`, `abandoned`), `achieved_at` | вага 30–300; тип відповідає вагам з порогом 0.5 кг (як режим норми); `target_date > start_date`; `achieved_at` заповнено лише для `achieved`; одна активна ціль на користувача |
+| `weight_history` | `WeightEntry` | `user_id`, `date`, `weight_kg` | 30–300 кг; `unique (user_id, date)` |
+| `products` | `Product` | `name`, нутрієнти на 100 г, `source`, `user_id`, `category_id` | межі `Product`; `catalog-*` ⇔ `source = 'catalog'` ⇔ `user_id` порожній |
+| `categories` | категорія продуктів | `name`, `slug`, `sort_order` | назва 1–50, `slug` — `a-z0-9` і дефіси; `name`, `slug` унікальні |
+| `meals` | прийом їжі | `user_id`, `date`, `meal_type` | `unique (user_id, date, meal_type)` |
+| `meal_items` | `FoodEntry` | `meal_id`, `date`, `meal_type`, `product_id`, `product_name`, `grams`, `calories`, `protein`, `fat`, `carbs` | межі `FoodEntry`; `(meal_id, date, meal_type)` збігається з `meals` |
+| `diets` | шаблон БЖВ | `name`, `description`, `protein_pct`, `fat_pct`, `carbs_pct` | відсотки 0–100: або всі порожні, або всі заповнені й у сумі 100; `name` унікальна |
+| `user_diets` | обрана дієта | `user_id`, `diet_id`, `start_date`, `end_date` | `end_date ≥ start_date`; одна поточна дієта (`end_date` порожня) на користувача |
+| `workouts` | тренування | `user_id`, `date`, `title`, `duration_min`, `calories_burned`, `notes` | назва 1–80; 1–600 хв; 0–5000 ккал; нотатка до 500 символів |
+| `exercises` | вправа | `user_id` (порожній — системна), `name`, `kind` (`cardio`, `strength`, `flexibility`, `other`), `met` | назва 1–80, унікальна в межах власника без урахування регістру; MET 0.5–25 |
+| `workout_exercises` | вправа в тренуванні | `workout_id`, `exercise_id`, `position`, `sets`, `reps`, `weight_kg`, `duration_min`, `distance_km` | `unique (workout_id, position)`; є хоча б підходи, тривалість чи відстань; повтори лише з підходами |
+| `water_intake` | випита вода | `user_id`, `date`, `amount_ml` | 1–5000 мл за запис; записів за день може бути кілька |
+| `meal_plans` | запланована порція | `user_id`, `date`, `meal_type`, `product_id`, `grams`, `note` | 1–2000 г; нотатка до 200 символів |
+| `notifications` | нагадування | `user_id`, `type` (`weigh_in`, `water`, `meal`, `workout`, `goal`, `system`), `title`, `body`, `scheduled_for`, `sent_at`, `read_at` | заголовок 1–100, текст до 500 символів |
+
+### Зв'язки
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--o| PROFILES : "user_id"
+  PROFILES ||--o{ GOALS : "ставить"
+  PROFILES ||--o{ WEIGHT_HISTORY : "зважується"
+  PROFILES ||--o{ MEALS : "їсть"
+  PROFILES |o--o{ PRODUCTS : "власні продукти"
+  PROFILES ||--o{ USER_DIETS : "обирає"
+  PROFILES ||--o{ WORKOUTS : "тренується"
+  PROFILES |o--o{ EXERCISES : "власні вправи"
+  PROFILES ||--o{ WATER_INTAKE : "п'є"
+  PROFILES ||--o{ MEAL_PLANS : "планує"
+  PROFILES ||--o{ NOTIFICATIONS : "отримує"
+  CATEGORIES |o--o{ PRODUCTS : "групує"
+  MEALS ||--o{ MEAL_ITEMS : "містить"
+  PRODUCTS ||--o{ MEAL_ITEMS : "знімок"
+  PRODUCTS ||--o{ MEAL_PLANS : "у плані"
+  DIETS ||--o{ USER_DIETS : "обрана"
+  WORKOUTS ||--o{ WORKOUT_EXERCISES : "містить"
+  EXERCISES ||--o{ WORKOUT_EXERCISES : "виконується"
+
+  AUTH_USERS {
+    uuid id PK
+  }
+  PROFILES {
+    uuid id PK
+    uuid user_id FK,UK
+    text display_name
+    text sex
+    int age_years
+    int height_cm
+    numeric current_weight_kg
+    numeric target_weight_kg
+    text activity_level
+  }
+  GOALS {
+    uuid id PK
+    uuid user_id FK
+    text goal_type
+    numeric start_weight_kg
+    numeric target_weight_kg
+    date start_date
+    date target_date
+    text status
+  }
+  WEIGHT_HISTORY {
+    uuid id PK
+    uuid user_id FK
+    date date
+    numeric weight_kg
+  }
+  PRODUCTS {
+    text id PK
+    uuid user_id FK
+    uuid category_id FK
+    text name
+    int calories_per_100g
+    text source
+  }
+  CATEGORIES {
+    uuid id PK
+    text name UK
+    text slug UK
+  }
+  MEALS {
+    uuid id PK
+    uuid user_id FK
+    date date
+    text meal_type
+  }
+  MEAL_ITEMS {
+    uuid id PK
+    uuid meal_id FK
+    date date FK
+    text meal_type FK
+    text product_id FK
+    numeric grams
+    int calories
+  }
+  DIETS {
+    uuid id PK
+    text name UK
+    smallint protein_pct
+    smallint fat_pct
+    smallint carbs_pct
+  }
+  USER_DIETS {
+    uuid id PK
+    uuid user_id FK
+    uuid diet_id FK
+    date start_date
+    date end_date
+  }
+  WORKOUTS {
+    uuid id PK
+    uuid user_id FK
+    date date
+    text title
+    int duration_min
+  }
+  EXERCISES {
+    uuid id PK
+    uuid user_id FK
+    text name
+    text kind
+  }
+  WORKOUT_EXERCISES {
+    uuid id PK
+    uuid workout_id FK
+    uuid exercise_id FK
+    smallint position
+  }
+  WATER_INTAKE {
+    uuid id PK
+    uuid user_id FK
+    date date
+    int amount_ml
+  }
+  MEAL_PLANS {
+    uuid id PK
+    uuid user_id FK
+    date date
+    text meal_type
+    text product_id FK
+    numeric grams
+  }
+  NOTIFICATIONS {
+    uuid id PK
+    uuid user_id FK
+    text type
+    text title
+    timestamptz scheduled_for
+  }
+```
+
+Дії під час видалення:
+
+- Видалення користувача (`auth.users`) каскадно видаляє профіль і всі дані з `user_id`, а через `meals` і `workouts` — `meal_items` і `workout_exercises`.
+- Продукт, що є в `meal_items` або `meal_plans`, видалити не можна (`no action`). Так само не видаляються вправа з `workout_exercises` і дієта з `user_diets`.
+- Видалення категорії лишає продукти без категорії (`set null`).
+
+### Збереження ваги і свідоме дублювання
+
+- **Зважування.** Одна дата на користувача — один рядок `weight_history`. Повторне збереження дати — `upsert` з конфліктом за `(user_id, date)`, а не лише за `date`. Новий або оновлений запис за сьогодні чи пізнішу дату, ніж наявне найновіше зважування, оновлює `profiles.current_weight_kg`; запис за ранішу дату — ні. Це правило `WeightEntry` вище, база його не перевіряє.
+- **Ціль.** `profiles.target_weight_kg` — поточна ціль і джерело для норми калорій. `goals` — історія цілей. Зміна цілі в профілі закриває активну ціль (`status` → `achieved` з `achieved_at` або `abandoned`) і створює нову активну з тим самим `target_weight_kg` і `start_weight_kg = current_weight_kg`. База гарантує лише одну активну ціль; збіг значень забезпечує застосунок.
+- **Прийом їжі.** `meal_items.date` і `meal_items.meal_type` повторюють `meals`, щоб записи читалися без об'єднання таблиць. Розбіжність неможлива: складений зовнішній ключ `(meal_id, date, meal_type)` відхиляє її, а зміна дати чи типу в `meals` каскадно оновлює записи. Перенести запис до іншого прийому їжі — змінити `meal_id`, `date` і `meal_type` разом.
+- **Знімок продукту.** `meal_items` зберігає назву й нутрієнти на момент додавання, як `FoodEntry`.
+
+### Відповідність `localStorage` і бази
+
+| `AppState` | Таблиця |
+| --- | --- |
+| `profile` | `profiles` (+ `user_id`) |
+| `products` | `products` (каталог — `user_id` порожній; власні — з `user_id`) |
+| `foodEntries` | `meals` + `meal_items` |
+| `weightEntries` | `weight_history` (+ `user_id`) |
+
+`goals`, `categories`, `diets`, `user_diets`, `workouts`, `exercises`, `workout_exercises`, `water_intake`, `meal_plans` і `notifications` мають відповідники лише в базі: застосунок MVP їх не використовує.
+
+Перевірка схеми — `supabase/tests/schema_checks.sql`; резервна копія стану до MSH-14 — `supabase/backups/20261216_before_extend_schema/`.

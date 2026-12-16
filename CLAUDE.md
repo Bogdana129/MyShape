@@ -14,7 +14,7 @@ MyShape — вебзастосунок для контролю харчуван�
 - **React 19.3.1**, **TypeScript 5** у режимі `strict`, псевдонім шляхів `@/*` → `src/*`.
 - **Tailwind CSS 4.3.3**, підключений через Turbopack-лоадер `@tailwindcss/turbopack` у `next.config.ts`; глобальні стилі — `src/app/globals.css`.
 - **ESLint 10** з плоскою конфігурацією `eslint.config.mjs` (`eslint-config-next` core-web-vitals + typescript).
-- **Дані MVP** зберігаються лише в браузері, у `localStorage` під ключем `myshape.v1`. Сервера, API-маршрутів і автентифікації немає. Базу даних Supabase вже створено, але застосунок її поки не використовує (див. розділ 4).
+- **Дані MVP** зберігаються лише в браузері, у `localStorage` під ключем `myshape.v1`. Сервера, API-маршрутів і автентифікації немає. Базу даних Supabase (15 таблиць) вже створено, але застосунок її поки не використовує (див. розділ 4).
 
 ## 3. Структура
 
@@ -50,6 +50,8 @@ MyShape — вебзастосунок для контролю харчуван�
 | `tests/helpers/` | допоміжне для тестів: сховище в пам'яті, контрольні профілі, підготовка стану в браузері | є |
 | `.github/workflows/playwright.yml` | CI: Ubuntu 24.04, Node 24, лише Chromium, тести Playwright | є |
 | `supabase/migrations/` | SQL застосованих міграцій (див. розділ 4) | є |
+| `supabase/tests/schema_checks.sql` | перевірка схеми бази: структура, зв'язки, обмеження, права, RLS, каскад; запускається через MCP | є (MSH-14) |
+| `supabase/backups/` | логічні резервні копії схеми перед міграціями: знімок, відбиток і SQL відкату | є (MSH-14) |
 | `public/` | статичні файли | є |
 | `docs/` | документація проєкту | є |
 
@@ -60,49 +62,74 @@ MyShape — вебзастосунок для контролю харчуван�
 Документація:
 - [docs/PROJECT_CONCEPT.md](docs/PROJECT_CONCEPT.md) — концепція, функції MVP і те, що поза межами MVP.
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — сутності, межі полів, формули та TypeScript-інтерфейси.
-- [docs/TASKS.md](docs/TASKS.md) — задачі MSH-01 … MSH-13, залежності, цільові файли й повідомлення комітів.
+- [docs/TASKS.md](docs/TASKS.md) — задачі MSH-01 … MSH-14, залежності, цільові файли й повідомлення комітів.
 - [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) — критерії приймання з контрольними значеннями.
 
 ## 4. База даних (Supabase)
 
 - Проєкт Supabase `ajgbrnomttsowbmmipsg`. Він підключений як MCP-сервер `supabase` через `.mcp.json`.
-- **Стан:** схему створено, але застосунок до бази не підключений. Джерелом даних і далі лишається `localStorage`. Пакета `@supabase/supabase-js`, змінних середовища й клієнтського коду немає.
+- **Стан:** схему з 15 таблиць створено, але застосунок до бази не підключений. Джерелом даних і далі лишається `localStorage`. Пакета `@supabase/supabase-js`, змінних середовища й клієнтського коду немає. Повна схема, зв'язки й ER-діаграма — у розділі «База даних Supabase» [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
 - **Застосовані міграції** (SQL кожної збережено в `supabase/migrations/<версія>_<назва>.sql`, версія збігається з версією в базі):
   - `20261206184057` `create_food_diary_tables` — `user_profile`, `products`, `food_entries`;
-  - `20261210084016` `create_weight_entries` — `weight_entries`.
-- **Типи бази:** `src/types/database.ts`, згенеровані через MCP (`generate_typescript_types`). Файл не редагуй вручну: після кожної міграції генеруй його заново. Колонки з переліками там мають тип `string`; точні переліки беруться з `src/types/domain.ts`.
+  - `20261210084016` `create_weight_entries` — `weight_entries`;
+  - `20261216091511` `extend_schema_to_15_tables` — перейменування `user_profile` → `profiles`, `weight_entries` → `weight_history`, `food_entries` → `meal_items`; `user_id` і політики RLS; 11 нових таблиць (MSH-14).
+- **Резервна копія перед MSH-14:** `supabase/backups/20261216_before_extend_schema/` — `snapshot.json` (схема й дані, усі таблиці були порожні), `fingerprint.sql` (відбиток схеми) і `restore.sql` (відкат; перевірено в транзакції: відбиток після відкату збігся з початковим).
+- **Типи бази:** `src/types/database.ts`, згенеровані через MCP (`generate_typescript_types`). Файл не редагуй вручну: після кожної міграції генеруй його заново. Колонки з переліками там мають тип `string`; точні переліки беруться з `src/types/domain.ts` і `docs/DATA_MODEL.md`.
+- **Перевірка схеми:** `supabase/tests/schema_checks.sql` — увесь файл одним запитом через `execute_sql`. Він виконує все в одній транзакції й наприкінці навмисно кидає виняток, щоб відкотити тестові дані: «SCHEMA CHECKS PASSED» означає успіх, «FAIL: …» — першу невдалу перевірку. Запускай після кожної міграції.
 
-Таблиці схеми `public`:
+Таблиці схеми `public` (усі мають RLS):
 
-| Таблиця | Сутність у `DATA_MODEL.md` | Ключ і зв'язки |
+| Таблиця | Сутність | Ключ і зв'язки |
 | --- | --- | --- |
-| `user_profile` | `UserProfile` | `id uuid`; лише один рядок (унікальний індекс `user_profile_singleton`) |
-| `products` | `Product` | `id text`; у каталожних продуктів `id` починається з `catalog-` і `source = 'catalog'` |
-| `food_entries` | `FoodEntry` | `id uuid`; `product_id text → products.id`, `on delete restrict`; індекси за `date` і `product_id` |
-| `weight_entries` | `WeightEntry` | `id uuid`; `date` унікальна (`weight_entries_date_key`): одна дата — один запис, повторне збереження — `upsert` за `date`; зовнішніх ключів немає |
+| `profiles` | `UserProfile` | `id uuid`; `user_id → auth.users` (`unique`, `on delete cascade`) — один профіль на користувача |
+| `goals` | ціль ваги | `user_id → profiles.user_id`; одна активна ціль на користувача |
+| `weight_history` | `WeightEntry` | `user_id → profiles.user_id`; `unique (user_id, date)` — одна дата на користувача, повторне збереження — `upsert` з `onConflict: "user_id,date"` |
+| `products` | `Product` | `id text`; каталог: `id` з `catalog-`, `source = 'catalog'`, `user_id` NULL; власний: `user_id → profiles.user_id`; `category_id → categories` |
+| `categories` | категорія продуктів | довідник, `name` і `slug` унікальні |
+| `meals` | прийом їжі | `user_id → profiles.user_id`; `unique (user_id, date, meal_type)` |
+| `meal_items` | `FoodEntry` | `(meal_id, date, meal_type) → meals` (`on update/delete cascade`); `product_id → products` (`no action`) |
+| `diets` | шаблон БЖВ | довідник, `name` унікальна |
+| `user_diets` | обрана дієта | `user_id → profiles.user_id`, `diet_id → diets` (`restrict`); одна поточна дієта |
+| `workouts` | тренування | `user_id → profiles.user_id` |
+| `exercises` | вправа | `user_id` NULL — системна, інакше власна; назва унікальна в межах власника |
+| `workout_exercises` | вправа в тренуванні | `workout_id → workouts` (`cascade`), `exercise_id → exercises` (`no action`); `unique (workout_id, position)` |
+| `water_intake` | випита вода | `user_id → profiles.user_id`; кілька записів на день |
+| `meal_plans` | запланована порція | `user_id → profiles.user_id`, `product_id → products` |
+| `notifications` | нагадування | `user_id → profiles.user_id` |
 
 Відповідність доменній моделі:
 - Назви колонок — у `snake_case` від полів TypeScript (`caloriesPer100g` → `calories_per_100g`, `mealType` → `meal_type`).
 - Дати — `date`, моменти часу — `timestamptz`, калорії й цілі числа — `integer`, вага, грами й нутрієнти — `numeric` з одним знаком після коми.
-- Межі значень і переліки (`sex`, `activity_level`, `source`, `meal_type`) задано `check`-обмеженнями за `docs/DATA_MODEL.md`.
-- `products.id` має тип `text`, бо каталожні `id` не є UUID.
+- Межі значень і переліки задано `check`-обмеженнями за `docs/DATA_MODEL.md`.
+- Первинні ключі — `uuid`, крім `products.id` (`text`), бо каталожні `id` не є UUID.
+- `updated_at` оновлює технічний тригер `set_updated_at` (12 таблиць); бізнес-логіки в базі немає.
+
+Свідоме дублювання (узгодженість забезпечує застосунок, якщо не сказано інше):
+- `profiles.current_weight_kg` — поточна вага; оновлюється зважуванням у `weight_history` за сьогодні або пізнішу дату, ніж наявне найновіше.
+- `profiles.target_weight_kg` — поточна ціль і джерело для норми калорій; `goals` — історія цілей. Під час зміни цілі закрий активну ціль у `goals` і створи нову з тим самим значенням.
+- `meal_items.date` і `meal_items.meal_type` повторюють `meals`; узгодженість гарантує складений зовнішній ключ, зміна в `meals` каскадно оновлює записи.
+
+RLS і права:
+- Власні дані (`profiles`, `goals`, `weight_history`, `meals`, `user_diets`, `workouts`, `water_intake`, `meal_plans`, `notifications`) — лише `user_id = auth.uid()`; `meal_items` і `workout_exercises` — через батьківський запис.
+- Каталог продуктів, системні вправи, `categories` і `diets` читають `anon` і `authenticated`; змінює їх лише `service_role`. Каталог продуктів через API змінити не можна.
+- `TRUNCATE` для `anon` і `authenticated` відкликано: він обходить RLS.
 
 Свідомо відсутнє:
 - `CaloriePlan`, `DailySummary` і `WeightProgress` — вони обчислюються і не зберігаються.
-- Колонки `user_id` поки немає в жодній таблиці, тож зв'язки профілю з `food_entries` і `weight_entries` у базі не відображено.
-- `food_entries.product_name` не має `check`-межі довжини 1–80 (обмеження `food_entries_product_name_check` обговорене, але свідомо не застосоване).
-- Незмінність каталожних продуктів і оновлення `current_weight_kg` після зважування забезпечує застосунок, а не база: тригерів немає.
-- RLS увімкнено на всіх таблицях без політик, тож через ключ `anon` доступу немає. Політики додаються разом із `user_id` і автентифікацією.
-- Каталог продуктів у базі не заповнено.
+- `meal_items.product_name` не має `check`-межі довжини 1–80 (обговорено, але свідомо не застосовано).
+- Каталог продуктів, категорії, дієти й системні вправи в базі не заповнено.
 
-Відоме зауваження перевірки безпеки: функція `public.rls_auto_enable()` (`SECURITY DEFINER`) не з наших міграцій, і її можуть викликати ролі `anon` і `authenticated`. Її поки не змінено.
+Відомі зауваження перевірки Supabase:
+- Безпека: функція `public.rls_auto_enable()` (`SECURITY DEFINER`, подієвий тригер `ensure_rls`) не з наших міграцій, і її можуть викликати ролі `anon` і `authenticated`. Її поки не змінено.
+- Продуктивність (INFO): складений FK `meal_items_meal_fkey` не має індексу на всі три колонки; пошук іде за `meal_items_meal_id_idx`. Індекси нових таблиць поки «не використовувалися», бо таблиці порожні.
 
 Правила роботи з базою:
 - Перед зміною схеми переглянь наявні таблиці.
 - Схему змінюй лише міграцією (`apply_migration`). Спершу покажи мені повний SQL і застосовуй тільки після мого явного дозволу.
 - Нові таблиці й колонки беруть назви, типи та межі з `docs/DATA_MODEL.md`.
 - RLS залишай увімкненим на кожній новій таблиці.
-- Після застосування міграції збережи її SQL у `supabase/migrations/` з версією з `list_migrations` і перегенеруй `src/types/database.ts`. Старі міграції повторно не запускай.
+- Перед міграцією, що змінює наявні таблиці, зроби резервну копію в `supabase/backups/<дата>_<опис>/` і перевір відкат у транзакції з `ROLLBACK`. Якщо копію зробити неможливо — зупинись і повідом мене.
+- Після застосування міграції збережи її SQL у `supabase/migrations/` з версією з `list_migrations`, перегенеруй `src/types/database.ts` і запусти `supabase/tests/schema_checks.sql` (за потреби доповни його). Старі міграції повторно не запускай.
 
 ## 5. Команди
 
