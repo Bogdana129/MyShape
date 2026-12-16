@@ -13,6 +13,9 @@ import {
 } from "@/lib/profile";
 import { CaloriePlanCard } from "@/components/calorie-plan-card";
 import { getAppState, getProfile, saveAppState } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
+import { StatusMessage } from "@/components/ui/status-message";
 import type { ActivityLevel, UserProfile } from "@/types/domain";
 
 const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
@@ -22,28 +25,6 @@ const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   active: "Висока — 6–7 разів на тиждень",
   very_active: "Дуже висока або фізична робота",
 };
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900";
-
-function FieldError({ field, errors }: { field: ProfileField; errors: ProfileErrors }) {
-  const message = errors[field];
-  if (!message) {
-    return null;
-  }
-  return (
-    <p id={`${field}-error`} className="text-sm text-red-700 dark:text-red-400">
-      {message}
-    </p>
-  );
-}
-
-/** Атрибути доступності для поля з можливою помилкою. */
-function errorProps(field: ProfileField, errors: ProfileErrors) {
-  return errors[field]
-    ? { "aria-invalid": true, "aria-describedby": `${field}-error` }
-    : {};
-}
 
 /** Форма єдиного профілю. Працює лише в браузері, бо читає localStorage. */
 export function ProfileForm() {
@@ -92,20 +73,19 @@ export function ProfileForm() {
 
         <div className="flex flex-col gap-1">
           <label htmlFor="displayName" className="font-medium">Ім’я</label>
-          <input
+          <Input
             id="displayName"
             name="displayName"
             type="text"
             autoComplete="given-name"
-            className={inputClass}
             value={values.displayName}
             onChange={(event) => update("displayName", event.target.value)}
-            {...errorProps("displayName", errors)}
+            {...fieldErrorProps(errors.displayName, "displayName-error")}
           />
-          <FieldError field="displayName" errors={errors} />
+          <FieldError id="displayName-error" message={errors.displayName} />
         </div>
 
-        <fieldset className="flex flex-col gap-1" {...errorProps("sex", errors)}>
+        <fieldset className="flex flex-col gap-1" {...fieldErrorProps(errors.sex, "sex-error")}>
           <legend className="font-medium">Стать</legend>
           <div className="flex gap-6">
             {(
@@ -126,82 +106,77 @@ export function ProfileForm() {
               </label>
             ))}
           </div>
-          <FieldError field="sex" errors={errors} />
+          <FieldError id="sex-error" message={errors.sex} />
         </fieldset>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="ageYears" className="font-medium">Вік, років</label>
-            <input
+            <Input
               id="ageYears"
               name="ageYears"
               type="text"
               inputMode="numeric"
-              className={inputClass}
               value={values.ageYears}
               onChange={(event) => update("ageYears", event.target.value)}
-              {...errorProps("ageYears", errors)}
+              {...fieldErrorProps(errors.ageYears, "ageYears-error")}
             />
-            <FieldError field="ageYears" errors={errors} />
+            <FieldError id="ageYears-error" message={errors.ageYears} />
           </div>
 
           <div className="flex flex-col gap-1">
             <label htmlFor="heightCm" className="font-medium">Зріст, см</label>
-            <input
+            <Input
               id="heightCm"
               name="heightCm"
               type="text"
               inputMode="numeric"
-              className={inputClass}
               value={values.heightCm}
               onChange={(event) => update("heightCm", event.target.value)}
-              {...errorProps("heightCm", errors)}
+              {...fieldErrorProps(errors.heightCm, "heightCm-error")}
             />
-            <FieldError field="heightCm" errors={errors} />
+            <FieldError id="heightCm-error" message={errors.heightCm} />
           </div>
 
           <div className="flex flex-col gap-1">
             <label htmlFor="currentWeightKg" className="font-medium">Поточна вага, кг</label>
-            <input
+            <Input
               id="currentWeightKg"
               name="currentWeightKg"
               type="text"
               inputMode="decimal"
-              className={inputClass}
               value={values.currentWeightKg}
               onChange={(event) => update("currentWeightKg", event.target.value)}
-              {...errorProps("currentWeightKg", errors)}
+              {...fieldErrorProps(errors.currentWeightKg, "currentWeightKg-error")}
             />
-            <FieldError field="currentWeightKg" errors={errors} />
+            <FieldError id="currentWeightKg-error" message={errors.currentWeightKg} />
           </div>
 
           <div className="flex flex-col gap-1">
             <label htmlFor="targetWeightKg" className="font-medium">Цільова вага, кг</label>
-            <input
+            <Input
               id="targetWeightKg"
               name="targetWeightKg"
               type="text"
               inputMode="decimal"
-              className={inputClass}
               value={values.targetWeightKg}
               onChange={(event) => update("targetWeightKg", event.target.value)}
-              {...errorProps("targetWeightKg", errors)}
+              {...fieldErrorProps(errors.targetWeightKg, "targetWeightKg-error")}
             />
-            <FieldError field="targetWeightKg" errors={errors} />
+            <FieldError id="targetWeightKg-error" message={errors.targetWeightKg} />
           </div>
         </div>
 
         <div className="flex flex-col gap-1">
           <label htmlFor="activityLevel" className="font-medium">Рівень активності</label>
-          <select
+          <Select
             id="activityLevel"
             name="activityLevel"
-            className={inputClass}
             value={values.activityLevel}
             onChange={(event) =>
               update("activityLevel", event.target.value as ProfileFormValues["activityLevel"])
             }
-            {...errorProps("activityLevel", errors)}
+            {...fieldErrorProps(errors.activityLevel, "activityLevel-error")}
           >
             <option value="">Оберіть рівень</option>
             {ACTIVITY_LEVELS.map((level) => (
@@ -209,20 +184,15 @@ export function ProfileForm() {
                 {ACTIVITY_LABELS[level]}
               </option>
             ))}
-          </select>
-          <FieldError field="activityLevel" errors={errors} />
+          </Select>
+          <FieldError id="activityLevel-error" message={errors.activityLevel} />
         </div>
 
         <div className="flex items-center gap-4">
-          <button
-            type="submit"
-            className="rounded-md bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
-          >
+          <Button type="submit">
             Зберегти профіль
-          </button>
-          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-            {saved ? "Профіль збережено." : ""}
-          </p>
+          </Button>
+          <StatusMessage>{saved ? "Профіль збережено." : ""}</StatusMessage>
         </div>
       </form>
     </div>

@@ -15,33 +15,17 @@ import {
   validateFoodEntryForm,
   type FoodEntryChanges,
   type FoodEntryErrors,
-  type FoodEntryField,
 } from "@/lib/diary";
 import { DaySummary } from "@/components/day-summary";
 import { FoodEntryRow } from "@/components/food-entry-row";
 import { calculateCaloriePlan } from "@/lib/calories";
 import { getAppState, saveAppState } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
+import { SectionTitle } from "@/components/ui/heading";
+import { StatusMessage } from "@/components/ui/status-message";
 import type { AppState, MealType } from "@/types/domain";
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900";
-
-function errorProps(field: FoodEntryField, errors: FoodEntryErrors) {
-  return errors[field]
-    ? { "aria-invalid": true, "aria-describedby": `entry-${field}-error` }
-    : {};
-}
-
-function FieldError({ field, errors }: { field: FoodEntryField; errors: FoodEntryErrors }) {
-  if (!errors[field]) {
-    return null;
-  }
-  return (
-    <p id={`entry-${field}-error`} className="text-sm text-red-700 dark:text-red-400">
-      {errors[field]}
-    </p>
-  );
-}
 
 /** Щоденник обраного дня і форма додавання порції. Показується лише з профілем. */
 export function DiaryView() {
@@ -103,49 +87,46 @@ export function DiaryView() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1 sm:max-w-xs">
         <label htmlFor="entry-date" className="font-medium">Дата</label>
-        <input
+        <Input
           id="entry-date"
           type="date"
-          className={inputClass}
           value={date}
           onChange={(event) => {
             setDate(event.target.value);
             setAdded(null);
           }}
-          {...errorProps("date", errors)}
+          {...fieldErrorProps(errors.date, "entry-date-error")}
         />
-        <FieldError field="date" errors={errors} />
+        <FieldError id="entry-date-error" message={errors.date} />
       </div>
 
       {summary && <DaySummary summary={summary} />}
 
       <section aria-labelledby="add-entry-title" className="flex flex-col gap-3">
-        <h2 id="add-entry-title" className="text-lg font-semibold">Додати порцію</h2>
+        <SectionTitle id="add-entry-title">Додати порцію</SectionTitle>
         <form noValidate onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1">
             <label htmlFor="entry-mealType" className="font-medium">Прийом їжі</label>
-            <select
+            <Select
               id="entry-mealType"
-              className={inputClass}
               value={mealType}
               onChange={(event) => setMealType(event.target.value as MealType | "")}
-              {...errorProps("mealType", errors)}
+              {...fieldErrorProps(errors.mealType, "entry-mealType-error")}
             >
               {MEAL_TYPES.map((type) => (
                 <option key={type} value={type}>{MEAL_LABELS[type]}</option>
               ))}
-            </select>
-            <FieldError field="mealType" errors={errors} />
+            </Select>
+            <FieldError id="entry-mealType-error" message={errors.mealType} />
           </div>
 
           <div className="flex flex-col gap-1">
             <label htmlFor="entry-productId" className="font-medium">Продукт</label>
-            <select
+            <Select
               id="entry-productId"
-              className={inputClass}
               value={productId}
               onChange={(event) => setProductId(event.target.value)}
-              {...errorProps("productId", errors)}
+              {...fieldErrorProps(errors.productId, "entry-productId-error")}
             >
               <option value="">Оберіть продукт</option>
               {state.products.map((product) => (
@@ -153,37 +134,31 @@ export function DiaryView() {
                   {product.name} ({product.caloriesPer100g} ккал/100 г)
                 </option>
               ))}
-            </select>
-            <FieldError field="productId" errors={errors} />
+            </Select>
+            <FieldError id="entry-productId-error" message={errors.productId} />
           </div>
 
           <div className="flex flex-col gap-1">
             <label htmlFor="entry-grams" className="font-medium">Вага порції, г</label>
-            <input
+            <Input
               id="entry-grams"
               type="text"
               inputMode="decimal"
-              className={inputClass}
               value={grams}
               onChange={(event) => {
                 setGrams(event.target.value);
                 setAdded(null);
               }}
-              {...errorProps("grams", errors)}
+              {...fieldErrorProps(errors.grams, "entry-grams-error")}
             />
-            <FieldError field="grams" errors={errors} />
+            <FieldError id="entry-grams-error" message={errors.grams} />
           </div>
 
           <div className="flex items-center gap-4 sm:col-span-3">
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
-            >
+            <Button type="submit">
               Додати до щоденника
-            </button>
-            <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-              {added ? `Додано: ${added}.` : ""}
-            </p>
+            </Button>
+            <StatusMessage>{added ? `Додано: ${added}.` : ""}</StatusMessage>
           </div>
         </form>
       </section>
@@ -192,13 +167,14 @@ export function DiaryView() {
         {MEAL_TYPES.map((type) => {
           const meal = dayEntries.filter((entry) => entry.mealType === type);
           return (
-            <section
+            <Card
+              as="section"
               key={type}
               data-testid={`meal-${type}`}
               aria-labelledby={`meal-${type}-title`}
-              className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+              className="flex flex-col gap-2 p-4"
             >
-              <h2 id={`meal-${type}-title`} className="font-semibold">{MEAL_LABELS[type]}</h2>
+              <SectionTitle id={`meal-${type}-title`} size="small">{MEAL_LABELS[type]}</SectionTitle>
               {meal.length === 0 ? (
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">Записів немає.</p>
               ) : (
@@ -213,7 +189,7 @@ export function DiaryView() {
                   ))}
                 </ul>
               )}
-            </section>
+            </Card>
           );
         })}
       </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { use, useState, type ReactNode } from "react";
 import { browser } from "react-dom";
+import { ButtonLink } from "@/components/ui/button";
 import { getProfile } from "@/lib/data";
 
 /**
@@ -27,12 +27,7 @@ export function ProfileRequired({ children }: { children: ReactNode }) {
         Спершу заповніть профіль: без нього MyShape не може розрахувати норму
         калорій, вести щоденник і показувати прогрес.
       </p>
-      <Link
-        href="/profile"
-        className="rounded-md bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
-      >
-        Заповнити профіль
-      </Link>
+      <ButtonLink href="/profile">Заповнити профіль</ButtonLink>
     </div>
   );
 }

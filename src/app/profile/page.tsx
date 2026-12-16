@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { Loading } from "@/components/loading";
+import { PageTitle } from "@/components/ui/heading";
 import { ProfileForm } from "@/components/profile-form";
 
 export default function ProfilePage() {
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Профіль</h1>
+      <PageTitle>Профіль</PageTitle>
       <Suspense fallback={<Loading />}>
         <ProfileForm />
       </Suspense>

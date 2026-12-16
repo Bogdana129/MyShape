@@ -132,6 +132,14 @@
 - **Перевірка:** критерії MSH-16 з `docs/ACCEPTANCE_CRITERIA.md`; `npm run build` і всі тести Playwright проходять.
 - **Коміт:** `feat: додати мок-дані та єдиний шар доступу до даних`
 
+## MSH-17. Базові компоненти інтерфейсу
+
+- **Мета:** прибрати повторювану розмітку зі сторінок і компонентів, не змінюючи вигляд і поведінку.
+- **Залежності:** MSH-15, MSH-16.
+- **Результат:** `src/components/ui/` — `button.tsx` (`Button`, `ButtonLink`: `primary`, `primary-small`, `secondary`, `danger`), `field.tsx` (`Input`, `Select`, `FieldError`, `fieldErrorProps`), `card.tsx` (`Card`), `heading.tsx` (`PageTitle`, `SectionTitle`), `status-message.tsx` (`StatusMessage`), `stat.tsx` (`Stat`). Їх використовують сторінки `src/app` і компоненти екранів замість власних копій класів, `inputClass`, `errorProps` і `FieldError`. Тести — `tests/ui-components.spec.ts`.
+- **Перевірка:** критерії MSH-17 з `docs/ACCEPTANCE_CRITERIA.md`; знімки екранів і DOM до та після збігаються; `npm run build` і всі тести Playwright проходять.
+- **Коміт:** `refactor: винести повторювану розмітку в базові компоненти UI`
+
 ## Підсумок залежностей
 
 ```text
@@ -140,7 +148,7 @@ MSH-01 ─┬─ MSH-02 ─┬─ MSH-06 ─┬─ MSH-07 ─┐
         │          │          ├─ MSH-12 ─┴─ MSH-13
         └─ MSH-03 ─┴─ MSH-04 ─┘
 MSH-05 ────────────── MSH-06, MSH-08, MSH-12, MSH-15
-MSH-03, MSH-04, MSH-15 ── MSH-16
+MSH-03, MSH-04, MSH-15 ── MSH-16 ── MSH-17
 MSH-08 ────────────── MSH-09 ── MSH-11
 MSH-01 … MSH-13 ───── MSH-14 (лише база даних)
 ```

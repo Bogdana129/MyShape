@@ -1,4 +1,7 @@
 import { formatSignedKg } from "@/lib/weight";
+import { Card } from "@/components/ui/card";
+import { SectionTitle } from "@/components/ui/heading";
+import { Stat } from "@/components/ui/stat";
 import type { WeightProgress } from "@/types/domain";
 
 /** Прогрес до цільової ваги. Без зважувань різниці не показуються. */
@@ -8,39 +11,28 @@ export function WeightProgressCard({ progress }: { progress: WeightProgress }) {
     latestWeightKg !== null && remainingKg !== null && changeFromStartKg !== null;
 
   return (
-    <section
+    <Card
+      as="section"
       data-testid="weight-progress"
       aria-labelledby="weight-progress-title"
-      className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col gap-3 p-5"
     >
-      <h2 id="weight-progress-title" className="text-lg font-semibold">Прогрес до цілі</h2>
+      <SectionTitle id="weight-progress-title">Прогрес до цілі</SectionTitle>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col">
-          <dt className="text-sm text-zinc-500 dark:text-zinc-400">Цільова вага</dt>
-          <dd data-testid="progress-target" className="text-xl font-bold">
-            {progress.targetWeightKg} кг
-          </dd>
-        </div>
+        <Stat label="Цільова вага" testId="progress-target">
+          {progress.targetWeightKg} кг
+        </Stat>
         {hasEntries && (
           <>
-            <div className="flex flex-col">
-              <dt className="text-sm text-zinc-500 dark:text-zinc-400">Остання вага</dt>
-              <dd data-testid="progress-latest" className="text-xl font-bold">
-                {latestWeightKg} кг
-              </dd>
-            </div>
-            <div className="flex flex-col">
-              <dt className="text-sm text-zinc-500 dark:text-zinc-400">Різниця до цілі</dt>
-              <dd data-testid="progress-remaining" className="text-xl font-bold">
-                {formatSignedKg(remainingKg)}
-              </dd>
-            </div>
-            <div className="flex flex-col">
-              <dt className="text-sm text-zinc-500 dark:text-zinc-400">Зміна від першого запису</dt>
-              <dd data-testid="progress-change" className="text-xl font-bold">
-                {formatSignedKg(changeFromStartKg)}
-              </dd>
-            </div>
+            <Stat label="Остання вага" testId="progress-latest">
+              {latestWeightKg} кг
+            </Stat>
+            <Stat label="Різниця до цілі" testId="progress-remaining">
+              {formatSignedKg(remainingKg)}
+            </Stat>
+            <Stat label="Зміна від першого запису" testId="progress-change">
+              {formatSignedKg(changeFromStartKg)}
+            </Stat>
           </>
         )}
       </dl>
@@ -49,6 +41,6 @@ export function WeightProgressCard({ progress }: { progress: WeightProgress }) {
           Додайте перше зважування, щоб бачити, скільки залишилося до цілі.
         </p>
       )}
-    </section>
+    </Card>
   );
 }

@@ -13,10 +13,12 @@ import {
   type ProductFormValues,
 } from "@/lib/products";
 import { getAppState, getProducts, saveAppState } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FieldError, Input, fieldErrorProps } from "@/components/ui/field";
+import { SectionTitle } from "@/components/ui/heading";
+import { StatusMessage } from "@/components/ui/status-message";
 import type { Product } from "@/types/domain";
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900";
 
 const FIELDS: { field: ProductField; label: string; inputMode: "text" | "numeric" | "decimal" }[] = [
   { field: "name", label: "Назва", inputMode: "text" },
@@ -62,13 +64,12 @@ export function ProductsBrowser() {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3" aria-labelledby="search-title">
-        <h2 id="search-title" className="text-lg font-semibold">Пошук</h2>
+        <SectionTitle id="search-title">Пошук</SectionTitle>
         <label htmlFor="product-search" className="sr-only">Пошук продукту</label>
-        <input
+        <Input
           id="product-search"
           type="search"
           placeholder="Наприклад, кур"
-          className={inputClass}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -77,7 +78,11 @@ export function ProductsBrowser() {
             Нічого не знайдено.
           </p>
         ) : (
-          <ul aria-label="Список продуктів" className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+          <Card
+            as="ul"
+            aria-label="Список продуктів"
+            className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800"
+          >
             {results.map((product) => (
               <li
                 key={product.id}
@@ -95,47 +100,35 @@ export function ProductsBrowser() {
                 </span>
               </li>
             ))}
-          </ul>
+          </Card>
         )}
       </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="add-title">
-        <h2 id="add-title" className="text-lg font-semibold">Додати власний продукт</h2>
+        <SectionTitle id="add-title">Додати власний продукт</SectionTitle>
         <form noValidate onSubmit={handleSubmit} aria-labelledby="add-title" className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             {FIELDS.map(({ field, label, inputMode }) => (
               <div key={field} className={`flex flex-col gap-1 ${field === "name" ? "sm:col-span-2" : ""}`}>
                 <label htmlFor={`product-${field}`} className="font-medium">{label}</label>
-                <input
+                <Input
                   id={`product-${field}`}
                   name={field}
                   type="text"
                   inputMode={inputMode}
-                  className={inputClass}
                   value={values[field]}
                   onChange={(event) => update(field, event.target.value)}
-                  {...(errors[field]
-                    ? { "aria-invalid": true, "aria-describedby": `product-${field}-error` }
-                    : {})}
+                  {...fieldErrorProps(errors[field], `product-${field}-error`)}
                 />
-                {errors[field] && (
-                  <p id={`product-${field}-error`} className="text-sm text-red-700 dark:text-red-400">
-                    {errors[field]}
-                  </p>
-                )}
+                <FieldError id={`product-${field}-error`} message={errors[field]} />
               </div>
             ))}
           </div>
           <div className="flex items-center gap-4">
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
-            >
+            <Button type="submit">
               Додати продукт
-            </button>
-            <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-              {added ? `Продукт «${added}» додано.` : ""}
-            </p>
+            </Button>
+            <StatusMessage>{added ? `Продукт «${added}» додано.` : ""}</StatusMessage>
           </div>
         </form>
       </section>

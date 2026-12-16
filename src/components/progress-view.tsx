@@ -12,29 +12,13 @@ import {
   sortWeightEntries,
   validateWeightForm,
   type WeightErrors,
-  type WeightField,
 } from "@/lib/weight";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FieldError, Input, fieldErrorProps } from "@/components/ui/field";
+import { SectionTitle } from "@/components/ui/heading";
+import { StatusMessage } from "@/components/ui/status-message";
 import type { AppState } from "@/types/domain";
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900";
-
-function errorProps(field: WeightField, errors: WeightErrors) {
-  return errors[field]
-    ? { "aria-invalid": true, "aria-describedby": `weight-${field}-error` }
-    : {};
-}
-
-function FieldError({ field, errors }: { field: WeightField; errors: WeightErrors }) {
-  if (!errors[field]) {
-    return null;
-  }
-  return (
-    <p id={`weight-${field}-error`} className="text-sm text-red-700 dark:text-red-400">
-      {errors[field]}
-    </p>
-  );
-}
 
 /** Журнал зважувань. Показується лише з профілем. */
 export function ProgressView() {
@@ -72,51 +56,44 @@ export function ProgressView() {
       {progress && <WeightProgressCard progress={progress} />}
 
       <section aria-labelledby="weight-form-title" className="flex flex-col gap-3">
-        <h2 id="weight-form-title" className="text-lg font-semibold">Додати зважування</h2>
+        <SectionTitle id="weight-form-title">Додати зважування</SectionTitle>
         <form noValidate onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
           <div className="flex flex-col gap-1">
             <label htmlFor="weight-date" className="font-medium">Дата зважування</label>
-            <input
+            <Input
               id="weight-date"
               type="date"
-              className={inputClass}
               value={date}
               onChange={(event) => {
                 setDate(event.target.value);
                 setSaved(false);
               }}
-              {...errorProps("date", errors)}
+              {...fieldErrorProps(errors.date, "weight-date-error")}
             />
-            <FieldError field="date" errors={errors} />
+            <FieldError id="weight-date-error" message={errors.date} />
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="weight-weightKg" className="font-medium">Вага, кг</label>
-            <input
+            <Input
               id="weight-weightKg"
               type="text"
               inputMode="decimal"
-              className={inputClass}
               value={weightKg}
               onChange={(event) => {
                 setWeightKg(event.target.value);
                 setSaved(false);
               }}
-              {...errorProps("weightKg", errors)}
+              {...fieldErrorProps(errors.weightKg, "weight-weightKg-error")}
             />
-            <FieldError field="weightKg" errors={errors} />
+            <FieldError id="weight-weightKg-error" message={errors.weightKg} />
           </div>
           <div className="flex flex-col gap-1 sm:pt-7">
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
-            >
+            <Button type="submit">
               Зберегти зважування
-            </button>
+            </Button>
           </div>
         </form>
-        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-          {saved ? "Зважування збережено." : ""}
-        </p>
+        <StatusMessage>{saved ? "Зважування збережено." : ""}</StatusMessage>
         {state.profile && (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Поточна вага в профілі:{" "}
@@ -126,13 +103,14 @@ export function ProgressView() {
       </section>
 
       <section aria-labelledby="weight-log-title" className="flex flex-col gap-3">
-        <h2 id="weight-log-title" className="text-lg font-semibold">Журнал зважувань</h2>
+        <SectionTitle id="weight-log-title">Журнал зважувань</SectionTitle>
         {entries.length === 0 ? (
           <p className="text-zinc-600 dark:text-zinc-400">Записів ще немає.</p>
         ) : (
-          <ul
+          <Card
+            as="ul"
             aria-labelledby="weight-log-title"
-            className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800"
           >
             {entries.map((entry) => (
               <li
@@ -145,7 +123,7 @@ export function ProgressView() {
                 <span data-testid="weight-value" className="font-medium">{entry.weightKg} кг</span>
               </li>
             ))}
-          </ul>
+          </Card>
         )}
       </section>
     </div>

@@ -6,15 +6,11 @@ import {
   MEAL_TYPES,
   type FoodEntryChanges,
 } from "@/lib/diary";
+import { Button } from "@/components/ui/button";
+import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
 import type { FoodEntry, MealType } from "@/types/domain";
 
 type EditErrors = Partial<Record<"grams" | "mealType", string>>;
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900";
-
-const secondaryButton =
-  "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
 /** Запис щоденника з діями зміни та видалення. */
 export function FoodEntryRow({
@@ -69,16 +65,12 @@ export function FoodEntryRow({
           </span>
           {!editing && (
             <>
-              <button type="button" className={secondaryButton} onClick={startEditing}>
+              <Button variant="secondary" onClick={startEditing}>
                 Змінити
-              </button>
-              <button
-                type="button"
-                className={`${secondaryButton} text-red-700 dark:text-red-400`}
-                onClick={onDelete}
-              >
+              </Button>
+              <Button variant="danger" onClick={onDelete}>
                 Видалити
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -93,54 +85,37 @@ export function FoodEntryRow({
         >
           <div className="flex flex-col gap-1">
             <label htmlFor={`${id}-grams`} className="text-sm font-medium">Нова вага, г</label>
-            <input
+            <Input
               id={`${id}-grams`}
               type="text"
               inputMode="decimal"
-              className={inputClass}
               value={grams}
               onChange={(event) => setGrams(event.target.value)}
-              {...(errors.grams
-                ? { "aria-invalid": true, "aria-describedby": `${id}-grams-error` }
-                : {})}
+              {...fieldErrorProps(errors.grams, `${id}-grams-error`)}
             />
-            {errors.grams && (
-              <p id={`${id}-grams-error`} className="text-sm text-red-700 dark:text-red-400">
-                {errors.grams}
-              </p>
-            )}
+            <FieldError id={`${id}-grams-error`} message={errors.grams} />
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor={`${id}-meal`} className="text-sm font-medium">Новий прийом їжі</label>
-            <select
+            <Select
               id={`${id}-meal`}
-              className={inputClass}
               value={mealType}
               onChange={(event) => setMealType(event.target.value as MealType | "")}
-              {...(errors.mealType
-                ? { "aria-invalid": true, "aria-describedby": `${id}-meal-error` }
-                : {})}
+              {...fieldErrorProps(errors.mealType, `${id}-meal-error`)}
             >
               {MEAL_TYPES.map((type) => (
                 <option key={type} value={type}>{MEAL_LABELS[type]}</option>
               ))}
-            </select>
-            {errors.mealType && (
-              <p id={`${id}-meal-error`} className="text-sm text-red-700 dark:text-red-400">
-                {errors.mealType}
-              </p>
-            )}
+            </Select>
+            <FieldError id={`${id}-meal-error`} message={errors.mealType} />
           </div>
           <div className="flex gap-2">
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
+            <Button type="submit" variant="primary-small">
               Зберегти зміни
-            </button>
-            <button type="button" className={secondaryButton} onClick={() => setEditing(false)}>
+            </Button>
+            <Button variant="secondary" onClick={() => setEditing(false)}>
               Скасувати
-            </button>
+            </Button>
           </div>
         </form>
       )}

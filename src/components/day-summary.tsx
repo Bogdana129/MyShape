@@ -1,3 +1,6 @@
+import { Card } from "@/components/ui/card";
+import { SectionTitle } from "@/components/ui/heading";
+import { Stat } from "@/components/ui/stat";
 import type { DailySummary } from "@/types/domain";
 
 /** Спожите за обраний день проти добової норми. */
@@ -11,34 +14,27 @@ export function DaySummary({ summary }: { summary: DailySummary }) {
   ];
 
   return (
-    <section
+    <Card
+      as="section"
       data-testid="day-summary"
       aria-labelledby="day-summary-title"
-      className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col gap-3 p-5"
     >
-      <h2 id="day-summary-title" className="text-lg font-semibold">Підсумок дня</h2>
+      <SectionTitle id="day-summary-title">Підсумок дня</SectionTitle>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex flex-col">
-          <dt className="text-sm text-zinc-500 dark:text-zinc-400">Спожито</dt>
-          <dd data-testid="summary-consumed" className="text-xl font-bold">
-            {summary.consumedCalories} ккал
-          </dd>
-        </div>
-        <div className="flex flex-col">
-          <dt className="text-sm text-zinc-500 dark:text-zinc-400">Норма</dt>
-          <dd data-testid="summary-target" className="text-xl font-bold">
-            {summary.targetCalories} ккал
-          </dd>
-        </div>
-        <div className="flex flex-col">
-          <dt className="text-sm text-zinc-500 dark:text-zinc-400">Залишок</dt>
-          <dd
-            data-testid="summary-remaining"
-            className={`text-xl font-bold ${overrun ? "text-red-700 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`}
-          >
-            {summary.remainingCalories} ккал
-          </dd>
-        </div>
+        <Stat label="Спожито" testId="summary-consumed">
+          {summary.consumedCalories} ккал
+        </Stat>
+        <Stat label="Норма" testId="summary-target">
+          {summary.targetCalories} ккал
+        </Stat>
+        <Stat
+          label="Залишок"
+          testId="summary-remaining"
+          valueClassName={overrun ? "text-red-700 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}
+        >
+          {summary.remainingCalories} ккал
+        </Stat>
       </dl>
       {overrun && (
         <p
@@ -57,6 +53,6 @@ export function DaySummary({ summary }: { summary: DailySummary }) {
           </div>
         ))}
       </dl>
-    </section>
+    </Card>
   );
 }

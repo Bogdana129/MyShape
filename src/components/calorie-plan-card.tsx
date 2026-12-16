@@ -1,4 +1,7 @@
 import { calculateCaloriePlan } from "@/lib/calories";
+import { Card } from "@/components/ui/card";
+import { SectionTitle } from "@/components/ui/heading";
+import { Stat } from "@/components/ui/stat";
 import type { CalorieAdjustment, UserProfile } from "@/types/domain";
 
 const ADJUSTMENT_LABELS: Record<CalorieAdjustment, string> = {
@@ -18,30 +21,26 @@ export function CaloriePlanCard({ profile }: { profile: UserProfile }) {
   ];
 
   return (
-    <section
+    <Card
+      as="section"
       data-testid="calorie-plan"
       aria-labelledby="calorie-plan-title"
-      className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col gap-3 p-5"
     >
-      <h2 id="calorie-plan-title" className="text-lg font-semibold">
-        Добова норма калорій
-      </h2>
+      <SectionTitle id="calorie-plan-title">Добова норма калорій</SectionTitle>
       <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-400">
         <span data-testid="plan-target">{plan.targetCalories} ккал</span>
       </p>
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {rows.map((row) => (
-          <div key={row.testId} className="flex flex-col">
-            <dt className="text-sm text-zinc-500 dark:text-zinc-400">{row.label}</dt>
-            <dd data-testid={row.testId} className="font-medium">
-              {row.value}
-            </dd>
-          </div>
+          <Stat key={row.testId} label={row.label} testId={row.testId} size="default">
+            {row.value}
+          </Stat>
         ))}
       </dl>
       <p className="text-xs text-zinc-500 dark:text-zinc-400">
         Розрахунок за формулою Mifflin–St Jeor.
       </p>
-    </section>
+    </Card>
   );
 }
