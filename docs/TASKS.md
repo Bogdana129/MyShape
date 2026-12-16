@@ -112,7 +112,7 @@
 
 - **Мета:** підготувати базу Supabase до кількох користувачів і майбутніх функцій (цілі, дієти, тренування, вода, плани харчування, сповіщення), не змінюючи застосунок.
 - **Залежності:** MSH-01 … MSH-13 (модель даних); застосунок до бази не підключається.
-- **Результат:** міграція `supabase/migrations/20261216091511_extend_schema_to_15_tables.sql`: `user_profile` → `profiles`, `weight_entries` → `weight_history`, `food_entries` → `meal_items` (дані зберігаються), `user_id` з RLS, 11 нових таблиць. Резервна копія і відкат — `supabase/backups/20261216_before_extend_schema/`. Перевірка схеми — `supabase/tests/schema_checks.sql`. Перегенеровано `src/types/database.ts`. Розділ «База даних Supabase» з ER-діаграмою — у `docs/DATA_MODEL.md`.
+- **Результат:** міграція `supabase/migrations/20261216091511_extend_schema_to_15_tables.sql`: `user_profile` → `profiles`, `weight_entries` → `weight_history`, `food_entries` → `meal_items` (дані зберігаються), `user_id` з RLS, 11 нових таблиць. Резервна копія і відкат — `supabase/backups/20261216_before_extend_schema/` (лише локально, тека в `.gitignore`). Перевірка схеми — `supabase/tests/schema_checks.sql`. Перегенеровано `src/types/database.ts`. Розділ «База даних Supabase» з ER-діаграмою — у `docs/DATA_MODEL.md`.
 - **Перевірка:** у схемі `public` 15 таблиць, у всіх RLS; `schema_checks.sql` повертає «SCHEMA CHECKS PASSED» (структура, 18 зовнішніх ключів, індекси, права, обмеження, RLS, каскадне видалення). Відкат із резервної копії в транзакції відновлює початковий відбиток схеми. `npm run build`, `npm run lint` і `npx playwright test` проходять, інтерфейс не змінено.
 - **Коміт:** `feat: розширити схему бази даних до 15 таблиць`
 

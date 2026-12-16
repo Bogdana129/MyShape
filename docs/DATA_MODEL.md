@@ -478,4 +478,4 @@ erDiagram
 
 `goals`, `categories`, `diets`, `user_diets`, `workouts`, `exercises`, `workout_exercises`, `water_intake`, `meal_plans` і `notifications` мають відповідники лише в базі: застосунок MVP їх не використовує.
 
-Перевірка схеми — `supabase/tests/schema_checks.sql`; резервна копія стану до MSH-14 — `supabase/backups/20261216_before_extend_schema/`.
+Перевірка схеми — `supabase/tests/schema_checks.sql`; резервна копія стану до MSH-14 зберігається лише локально в `supabase/backups/20261216_before_extend_schema/` (тека в `.gitignore`, у репозиторії її немає).
