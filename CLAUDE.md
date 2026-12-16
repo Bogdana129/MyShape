@@ -21,12 +21,13 @@ MyShape — вебзастосунок для контролю харчуван�
 | Шлях | Призначення | Стан |
 | --- | --- | --- |
 | `src/app/layout.tsx`, `globals.css` | спільний макет: шапка з навігацією, `<main>`, мова `uk`, шрифт Geist з кирилицею | є (MSH-05) |
-| `src/app/page.tsx` | огляд `/`: дані профілю й добова норма або запрошення заповнити профіль | є (MSH-05 – MSH-07) |
+| `src/app/page.tsx` | головна `/`: дані профілю й добова норма або запрошення заповнити профіль | є (MSH-05 – MSH-07, MSH-15) |
+| `src/app/not-found.tsx` | сторінка 404 для невідомих адрес: серверний компонент у спільному макеті, посилання на головну | є (MSH-15) |
 | `src/app/profile/page.tsx` | форма профілю та цільової ваги з добовою нормою | є (MSH-06, MSH-07) |
-| `src/app/products/page.tsx` | пошук продуктів і додавання власних | є (MSH-08) |
+| `src/app/products/page.tsx` | каталог: пошук продуктів і додавання власних | є (MSH-08, MSH-15) |
 | `src/app/diary/page.tsx` | щоденник: записи дня, підсумок, зміна й видалення; без профілю — запрошення | є (MSH-09 – MSH-11) |
 | `src/app/progress/page.tsx` | журнал зважувань і прогрес до цілі; без профілю — запрошення | є (MSH-12, MSH-13) |
-| `src/components/main-nav.tsx` | навігація між розділами, поточний розділ має `aria-current="page"` | є (MSH-05) |
+| `src/components/main-nav.tsx` | навігація між розділами (Головна, Профіль, Каталог, Щоденник, Прогрес); поточний розділ має `aria-current="page"` | є (MSH-05, MSH-15) |
 | `src/components/profile-form.tsx` | клієнтська форма профілю з поясненнями помилок біля полів | є (MSH-06) |
 | `src/components/profile-required.tsx` | показує вміст лише за наявності профілю, інакше запрошення | є (MSH-06) |
 | `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді; заглушка, поки читається `localStorage` | є (MSH-06, MSH-07) |
@@ -47,6 +48,7 @@ MyShape — вебзастосунок для контролю харчуван�
 | `src/lib/diary.ts` | записи щоденника зі знімком, підсумок дня, зміна й видалення записів | є (MSH-09 – MSH-11) |
 | `src/lib/weight.ts` | журнал зважувань (одна дата — один запис, оновлення поточної ваги) і прогрес до цілі | є (MSH-12, MSH-13) |
 | `tests/` | Playwright-тести; назви містять номери критеріїв `MSH-XX.N` (N — пункт розділу в `ACCEPTANCE_CRITERIA.md`) | є (MSH-02 – MSH-13) |
+| `tests/navigation.spec.ts` | навігація за Screen Map, підсвічування активного пункту, сторінка 404 | є (MSH-15) |
 | `tests/helpers/` | допоміжне для тестів: сховище в пам'яті, контрольні профілі, підготовка стану в браузері | є |
 | `.github/workflows/playwright.yml` | CI: Ubuntu 24.04, Node 24, лише Chromium, тести Playwright | є |
 | `supabase/migrations/` | SQL застосованих міграцій (див. розділ 4) | є |
@@ -61,8 +63,9 @@ MyShape — вебзастосунок для контролю харчуван�
 
 Документація:
 - [docs/PROJECT_CONCEPT.md](docs/PROJECT_CONCEPT.md) — концепція, функції MVP і те, що поза межами MVP.
+- [docs/PROJECT_DESIGN.md](docs/PROJECT_DESIGN.md) — актуальна Screen Map: екрани, маршрути, модальні вікна, відкладене.
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — сутності, межі полів, формули та TypeScript-інтерфейси.
-- [docs/TASKS.md](docs/TASKS.md) — задачі MSH-01 … MSH-14, залежності, цільові файли й повідомлення комітів.
+- [docs/TASKS.md](docs/TASKS.md) — задачі MSH-01 … MSH-15, залежності, цільові файли й повідомлення комітів.
 - [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) — критерії приймання з контрольними значеннями.
 
 ## 4. База даних (Supabase)

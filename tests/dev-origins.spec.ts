@@ -9,9 +9,9 @@ import { PROFILE_A, STORAGE_KEY } from "./helpers/app-state";
 const ORIGIN = "http://127.0.0.1:3000";
 
 const PAGES = [
-  { path: "/", heading: "Огляд" },
+  { path: "/", heading: "Головна" },
   { path: "/profile", heading: "Профіль" },
-  { path: "/products", heading: "Продукти" },
+  { path: "/products", heading: "Каталог" },
   { path: "/diary", heading: "Щоденник" },
   { path: "/progress", heading: "Прогрес" },
 ];

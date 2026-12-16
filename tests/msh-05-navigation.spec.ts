@@ -5,9 +5,9 @@ import { test, expect, type Page } from "@playwright/test";
 // Тести працюють через браузер Chromium на сервері npm run dev.
 
 const SECTIONS = [
-  { path: "/", label: "Огляд" },
+  { path: "/", label: "Головна" },
   { path: "/profile", label: "Профіль" },
-  { path: "/products", label: "Продукти" },
+  { path: "/products", label: "Каталог" },
   { path: "/diary", label: "Щоденник" },
   { path: "/progress", label: "Прогрес" },
 ] as const;

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export const NAV_ITEMS = [
-  { href: "/", label: "Огляд" },
+  { href: "/", label: "Головна" },
   { href: "/profile", label: "Профіль" },
-  { href: "/products", label: "Продукти" },
+  { href: "/products", label: "Каталог" },
   { href: "/diary", label: "Щоденник" },
   { href: "/progress", label: "Прогрес" },
 ] as const;
@@ -19,6 +19,8 @@ export function MainNav() {
     <nav aria-label="Розділи">
       <ul className="flex flex-wrap gap-1">
         {NAV_ITEMS.map((item) => {
+          // Лише точний збіг: вкладених маршрутів у розділах немає, тож адреса
+          // на кшталт /diary/abc — це сторінка 404, і пункт «Щоденник» не активний.
           const isActive = pathname === item.href;
           return (
             <li key={item.href}>

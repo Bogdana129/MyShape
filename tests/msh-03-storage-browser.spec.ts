@@ -18,9 +18,9 @@ const BROKEN_VALUES = [
 ];
 
 const PAGES = [
-  { path: "/", heading: "Огляд" },
+  { path: "/", heading: "Головна" },
   { path: "/profile", heading: "Профіль" },
-  { path: "/products", heading: "Продукти" },
+  { path: "/products", heading: "Каталог" },
   { path: "/diary", heading: "Щоденник" },
   { path: "/progress", heading: "Прогрес" },
 ];

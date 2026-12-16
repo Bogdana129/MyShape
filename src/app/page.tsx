@@ -6,7 +6,7 @@ import { ProfileRequired } from "@/components/profile-required";
 export default function OverviewPage() {
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Огляд</h1>
+      <h1 className="text-2xl font-bold">Головна</h1>
       <Suspense fallback={<Loading />}>
         <ProfileRequired>
           <OverviewSummary />
