@@ -140,6 +140,14 @@
 - **Перевірка:** критерії MSH-17 з `docs/ACCEPTANCE_CRITERIA.md`; знімки екранів і DOM до та після збігаються; `npm run build` і всі тести Playwright проходять.
 - **Коміт:** `refactor: винести повторювану розмітку в базові компоненти UI`
 
+## MSH-18. Пошук і фільтрація каталогу
+
+- **Мета:** знаходити продукти за назвою й категорією та чітко показувати порожні стани.
+- **Залежності:** MSH-08, MSH-16, MSH-17.
+- **Результат:** довідник `ProductCategory` (7 категорій) і поле `Product.categorySlug` (`src/types/domain.ts`, `src/lib/catalog.ts`; усі каталожні продукти мають категорію). `filterProducts` і `productListState` у `src/lib/products.ts`; категорія у формі власного продукту (необов'язкова). `getCategories` у `src/lib/data.ts`. У `src/components/products-browser.tsx` — список категорій поруч із пошуком (компоненти `components/ui`), стан «Нічого не знайдено» з кнопкою «Скинути пошук і фільтри» та стан «Ще немає жодного запису». Тести — `tests/msh-18-catalog-filters.spec.ts`. Таблиці Supabase не змінюються.
+- **Перевірка:** критерії MSH-18 з `docs/ACCEPTANCE_CRITERIA.md`; `npm run build` і всі тести Playwright проходять.
+- **Коміт:** `feat: додати фільтр каталогу за категоріями та порожні стани`
+
 ## Підсумок залежностей
 
 ```text
@@ -149,6 +157,7 @@ MSH-01 ─┬─ MSH-02 ─┬─ MSH-06 ─┬─ MSH-07 ─┐
         └─ MSH-03 ─┴─ MSH-04 ─┘
 MSH-05 ────────────── MSH-06, MSH-08, MSH-12, MSH-15
 MSH-03, MSH-04, MSH-15 ── MSH-16 ── MSH-17
+MSH-08, MSH-16, MSH-17 ── MSH-18
 MSH-08 ────────────── MSH-09 ── MSH-11
 MSH-01 … MSH-13 ───── MSH-14 (лише база даних)
 ```

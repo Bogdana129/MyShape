@@ -73,6 +73,7 @@ test.describe("MSH-16. Мок-дані та єдиний шар доступу �
         proteinPer100g: String(product.proteinPer100g),
         fatPer100g: String(product.fatPer100g),
         carbsPer100g: String(product.carbsPer100g),
+        categorySlug: product.categorySlug ?? "",
       });
       expect(result.ok, product.name).toBe(true);
     }

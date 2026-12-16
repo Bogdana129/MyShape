@@ -1,9 +1,30 @@
-import type { Product } from "@/types/domain";
+import type { Product, ProductCategory } from "@/types/domain";
+
+/**
+ * Довідник категорій продуктів у порядку sortOrder. slug стабільні й відповідають
+ * categories.slug у базі Supabase: не змінюй і не перевикористовуй наявні.
+ */
+export const PRODUCT_CATEGORIES: readonly Readonly<ProductCategory>[] = Object.freeze(
+  [
+    { slug: "meat-fish-eggs", name: "М'ясо, риба та яйця", sortOrder: 1 },
+    { slug: "dairy", name: "Молочні продукти", sortOrder: 2 },
+    { slug: "grains-bread", name: "Крупи та хліб", sortOrder: 3 },
+    { slug: "vegetables", name: "Овочі", sortOrder: 4 },
+    { slug: "fruits", name: "Фрукти", sortOrder: 5 },
+    { slug: "dishes", name: "Готові страви", sortOrder: 6 },
+    { slug: "oils-fats", name: "Олії та жири", sortOrder: 7 },
+  ].map((category) => Object.freeze(category)),
+);
+
+/** Категорія за slug або undefined, якщо slug порожній чи невідомий. */
+export function findCategory(slug: string | undefined): Readonly<ProductCategory> | undefined {
+  return slug ? PRODUCT_CATEGORIES.find((category) => category.slug === slug) : undefined;
+}
 
 /** Префікс id каталожних продуктів. */
 export const CATALOG_ID_PREFIX = "catalog-";
 
-type CatalogItem = Omit<Product, "source">;
+type CatalogItem = Omit<Product, "source" | "categorySlug"> & { categorySlug: string };
 
 /**
  * Початковий каталог: типові довідкові значення на 100 г, калорії цілі,
@@ -11,25 +32,25 @@ type CatalogItem = Omit<Product, "source">;
  * id стабільні: не змінюй і не перевикористовуй наявні.
  */
 const CATALOG_ITEMS: readonly CatalogItem[] = [
-  { id: "catalog-chicken-breast", name: "Куряче філе варене", caloriesPer100g: 165, proteinPer100g: 31, fatPer100g: 3.6, carbsPer100g: 0 },
-  { id: "catalog-egg", name: "Яйце куряче", caloriesPer100g: 157, proteinPer100g: 12.7, fatPer100g: 10.9, carbsPer100g: 0.7 },
-  { id: "catalog-salmon", name: "Лосось", caloriesPer100g: 208, proteinPer100g: 20, fatPer100g: 13, carbsPer100g: 0 },
-  { id: "catalog-cottage-cheese-5", name: "Сир кисломолочний 5%", caloriesPer100g: 121, proteinPer100g: 17.2, fatPer100g: 5, carbsPer100g: 1.8 },
-  { id: "catalog-milk-2-5", name: "Молоко 2.5%", caloriesPer100g: 52, proteinPer100g: 2.8, fatPer100g: 2.5, carbsPer100g: 4.7 },
-  { id: "catalog-kefir-1", name: "Кефір 1%", caloriesPer100g: 40, proteinPer100g: 2.8, fatPer100g: 1, carbsPer100g: 4 },
-  { id: "catalog-buckwheat-boiled", name: "Гречка варена", caloriesPer100g: 92, proteinPer100g: 3.4, fatPer100g: 0.6, carbsPer100g: 19.9 },
-  { id: "catalog-rice-boiled", name: "Рис білий варений", caloriesPer100g: 130, proteinPer100g: 2.7, fatPer100g: 0.3, carbsPer100g: 28.2 },
-  { id: "catalog-oat-flakes", name: "Вівсяні пластівці", caloriesPer100g: 352, proteinPer100g: 12.3, fatPer100g: 6.2, carbsPer100g: 61.8 },
-  { id: "catalog-rye-bread", name: "Хліб житній", caloriesPer100g: 214, proteinPer100g: 6.6, fatPer100g: 1.2, carbsPer100g: 42.4 },
-  { id: "catalog-potato-boiled", name: "Картопля варена", caloriesPer100g: 82, proteinPer100g: 2, fatPer100g: 0.4, carbsPer100g: 16.7 },
-  { id: "catalog-borscht", name: "Борщ український", caloriesPer100g: 57, proteinPer100g: 2.4, fatPer100g: 3, carbsPer100g: 5 },
-  { id: "catalog-apple", name: "Яблуко", caloriesPer100g: 47, proteinPer100g: 0.4, fatPer100g: 0.4, carbsPer100g: 9.8 },
-  { id: "catalog-banana", name: "Банан", caloriesPer100g: 96, proteinPer100g: 1.5, fatPer100g: 0.2, carbsPer100g: 21.8 },
-  { id: "catalog-tomato", name: "Помідор", caloriesPer100g: 20, proteinPer100g: 1.1, fatPer100g: 0.2, carbsPer100g: 3.7 },
-  { id: "catalog-cucumber", name: "Огірок", caloriesPer100g: 15, proteinPer100g: 0.8, fatPer100g: 0.1, carbsPer100g: 2.8 },
-  { id: "catalog-cabbage", name: "Капуста білокачанна", caloriesPer100g: 27, proteinPer100g: 1.8, fatPer100g: 0.1, carbsPer100g: 4.7 },
-  { id: "catalog-carrot", name: "Морква", caloriesPer100g: 35, proteinPer100g: 1.3, fatPer100g: 0.1, carbsPer100g: 6.9 },
-  { id: "catalog-sunflower-oil", name: "Олія соняшникова", caloriesPer100g: 899, proteinPer100g: 0, fatPer100g: 99.9, carbsPer100g: 0 },
+  { id: "catalog-chicken-breast", name: "Куряче філе варене", caloriesPer100g: 165, proteinPer100g: 31, fatPer100g: 3.6, carbsPer100g: 0, categorySlug: "meat-fish-eggs" },
+  { id: "catalog-egg", name: "Яйце куряче", caloriesPer100g: 157, proteinPer100g: 12.7, fatPer100g: 10.9, carbsPer100g: 0.7, categorySlug: "meat-fish-eggs" },
+  { id: "catalog-salmon", name: "Лосось", caloriesPer100g: 208, proteinPer100g: 20, fatPer100g: 13, carbsPer100g: 0, categorySlug: "meat-fish-eggs" },
+  { id: "catalog-cottage-cheese-5", name: "Сир кисломолочний 5%", caloriesPer100g: 121, proteinPer100g: 17.2, fatPer100g: 5, carbsPer100g: 1.8, categorySlug: "dairy" },
+  { id: "catalog-milk-2-5", name: "Молоко 2.5%", caloriesPer100g: 52, proteinPer100g: 2.8, fatPer100g: 2.5, carbsPer100g: 4.7, categorySlug: "dairy" },
+  { id: "catalog-kefir-1", name: "Кефір 1%", caloriesPer100g: 40, proteinPer100g: 2.8, fatPer100g: 1, carbsPer100g: 4, categorySlug: "dairy" },
+  { id: "catalog-buckwheat-boiled", name: "Гречка варена", caloriesPer100g: 92, proteinPer100g: 3.4, fatPer100g: 0.6, carbsPer100g: 19.9, categorySlug: "grains-bread" },
+  { id: "catalog-rice-boiled", name: "Рис білий варений", caloriesPer100g: 130, proteinPer100g: 2.7, fatPer100g: 0.3, carbsPer100g: 28.2, categorySlug: "grains-bread" },
+  { id: "catalog-oat-flakes", name: "Вівсяні пластівці", caloriesPer100g: 352, proteinPer100g: 12.3, fatPer100g: 6.2, carbsPer100g: 61.8, categorySlug: "grains-bread" },
+  { id: "catalog-rye-bread", name: "Хліб житній", caloriesPer100g: 214, proteinPer100g: 6.6, fatPer100g: 1.2, carbsPer100g: 42.4, categorySlug: "grains-bread" },
+  { id: "catalog-potato-boiled", name: "Картопля варена", caloriesPer100g: 82, proteinPer100g: 2, fatPer100g: 0.4, carbsPer100g: 16.7, categorySlug: "vegetables" },
+  { id: "catalog-borscht", name: "Борщ український", caloriesPer100g: 57, proteinPer100g: 2.4, fatPer100g: 3, carbsPer100g: 5, categorySlug: "dishes" },
+  { id: "catalog-apple", name: "Яблуко", caloriesPer100g: 47, proteinPer100g: 0.4, fatPer100g: 0.4, carbsPer100g: 9.8, categorySlug: "fruits" },
+  { id: "catalog-banana", name: "Банан", caloriesPer100g: 96, proteinPer100g: 1.5, fatPer100g: 0.2, carbsPer100g: 21.8, categorySlug: "fruits" },
+  { id: "catalog-tomato", name: "Помідор", caloriesPer100g: 20, proteinPer100g: 1.1, fatPer100g: 0.2, carbsPer100g: 3.7, categorySlug: "vegetables" },
+  { id: "catalog-cucumber", name: "Огірок", caloriesPer100g: 15, proteinPer100g: 0.8, fatPer100g: 0.1, carbsPer100g: 2.8, categorySlug: "vegetables" },
+  { id: "catalog-cabbage", name: "Капуста білокачанна", caloriesPer100g: 27, proteinPer100g: 1.8, fatPer100g: 0.1, carbsPer100g: 4.7, categorySlug: "vegetables" },
+  { id: "catalog-carrot", name: "Морква", caloriesPer100g: 35, proteinPer100g: 1.3, fatPer100g: 0.1, carbsPer100g: 6.9, categorySlug: "vegetables" },
+  { id: "catalog-sunflower-oil", name: "Олія соняшникова", caloriesPer100g: 899, proteinPer100g: 0, fatPer100g: 99.9, carbsPer100g: 0, categorySlug: "oils-fats" },
 ];
 
 /** Незмінний каталог продуктів. */

@@ -1,3 +1,4 @@
+import { findCategory } from "@/lib/catalog";
 import { createUuid } from "@/lib/id";
 import {
   parseIntegerInRange,
@@ -12,6 +13,8 @@ export interface ProductFormValues {
   proteinPer100g: string;
   fatPer100g: string;
   carbsPer100g: string;
+  /** Slug категорії або "" — без категорії. */
+  categorySlug: string;
 }
 
 export type ProductField = keyof ProductFormValues;
@@ -30,6 +33,7 @@ export const EMPTY_PRODUCT_FORM: ProductFormValues = {
   proteinPer100g: "",
   fatPer100g: "",
   carbsPer100g: "",
+  categorySlug: "",
 };
 
 const NUTRIENT_MESSAGE = "Від 0 до 100 г, не більше одного знака після коми.";
@@ -40,6 +44,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   proteinPer100g: NUTRIENT_MESSAGE,
   fatPer100g: NUTRIENT_MESSAGE,
   carbsPer100g: NUTRIENT_MESSAGE,
+  categorySlug: "Оберіть категорію зі списку.",
 } as const satisfies Record<ProductField, string>;
 
 function normalize(text: string): string {
@@ -59,6 +64,59 @@ export function searchProducts(
     return [...products];
   }
   return products.filter((product) => normalize(product.name).includes(needle));
+}
+
+/** Значення фільтра категорії: усі продукти. */
+export const ALL_CATEGORIES = "";
+
+/** Значення фільтра категорії: продукти без відомої категорії. */
+export const WITHOUT_CATEGORY = "none";
+
+export interface ProductFilters {
+  /** Текст пошуку за назвою. */
+  query: string;
+  /** ALL_CATEGORIES, WITHOUT_CATEGORY або slug категорії. */
+  categorySlug: string;
+}
+
+export const EMPTY_PRODUCT_FILTERS: ProductFilters = {
+  query: "",
+  categorySlug: ALL_CATEGORIES,
+};
+
+/** Чи належить продукт обраній категорії фільтра. */
+function matchesCategory(product: Product, categorySlug: string): boolean {
+  if (categorySlug === ALL_CATEGORIES) {
+    return true;
+  }
+  const category = findCategory(product.categorySlug);
+  return categorySlug === WITHOUT_CATEGORY ? !category : category?.slug === categorySlug;
+}
+
+/**
+ * Продукти, що відповідають пошуку за назвою і категорії водночас,
+ * у тому самому порядку, що й у списку.
+ */
+export function filterProducts(
+  products: readonly Product[],
+  filters: ProductFilters,
+): Product[] {
+  return searchProducts(products, filters.query).filter((product) =>
+    matchesCategory(product, filters.categorySlug),
+  );
+}
+
+/** Стан списку: порожній список, нічого не знайдено за фільтрами або є результати. */
+export type ProductListState = "empty" | "no-results" | "results";
+
+export function productListState(
+  products: readonly Product[],
+  results: readonly Product[],
+): ProductListState {
+  if (products.length === 0) {
+    return "empty";
+  }
+  return results.length === 0 ? "no-results" : "results";
 }
 
 /** Перевіряє форму власного продукту за межами з docs/DATA_MODEL.md. */
@@ -92,6 +150,11 @@ export function validateProductForm(
     errors.carbsPer100g = PRODUCT_ERROR_MESSAGES.carbsPer100g;
   }
 
+  const categorySlug = values.categorySlug;
+  if (categorySlug !== "" && !findCategory(categorySlug)) {
+    errors.categorySlug = PRODUCT_ERROR_MESSAGES.categorySlug;
+  }
+
   if (
     caloriesPer100g === null ||
     proteinPer100g === null ||
@@ -104,7 +167,14 @@ export function validateProductForm(
 
   return {
     ok: true,
-    input: { name, caloriesPer100g, proteinPer100g, fatPer100g, carbsPer100g },
+    input: {
+      name,
+      caloriesPer100g,
+      proteinPer100g,
+      fatPer100g,
+      carbsPer100g,
+      ...(categorySlug ? { categorySlug } : {}),
+    },
   };
 }
 

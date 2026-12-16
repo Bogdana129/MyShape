@@ -1,5 +1,5 @@
 import { calculateCaloriePlan, calculatePortion } from "@/lib/calories";
-import { CATALOG_PRODUCTS, isCatalogId, mergeCatalog } from "@/lib/catalog";
+import { CATALOG_PRODUCTS, PRODUCT_CATEGORIES, isCatalogId, mergeCatalog } from "@/lib/catalog";
 import { summarizeDay, toLocalDateString } from "@/lib/diary";
 import { loadState, saveState } from "@/lib/storage";
 import { calculateWeightProgress } from "@/lib/weight";
@@ -10,6 +10,7 @@ import type {
   FoodEntry,
   MealType,
   Product,
+  ProductCategory,
   UserProfile,
   WeightEntry,
   WeightProgress,
@@ -100,13 +101,16 @@ export const MOCK_PROFILES: readonly Readonly<UserProfile>[] = Object.freeze(
 /** Профіль, який отримує деморежим. */
 export const DEMO_PROFILE: Readonly<UserProfile> = MOCK_PROFILES[0];
 
-/** Власні продукти користувача; каталог береться з `@/lib/catalog` і тут не дублюється. */
+/**
+ * Власні продукти користувача; каталог береться з `@/lib/catalog` і тут не дублюється.
+ * «Узвар без цукру» свідомо без категорії: так видно фільтр «Без категорії».
+ */
 export const MOCK_CUSTOM_PRODUCTS: readonly Readonly<Product>[] = Object.freeze([
-  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b01", name: "Сирники домашні", caloriesPer100g: 220, proteinPer100g: 15.4, fatPer100g: 9.8, carbsPer100g: 17.6 },
-  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b02", name: "Вареники з картоплею", caloriesPer100g: 148, proteinPer100g: 4.2, fatPer100g: 3.4, carbsPer100g: 25.1 },
-  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b03", name: "Салат з буряком і часником", caloriesPer100g: 96, proteinPer100g: 1.6, fatPer100g: 6.9, carbsPer100g: 7.2 },
-  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b04", name: "Голубці з м'ясом і рисом", caloriesPer100g: 132, proteinPer100g: 7.6, fatPer100g: 7.1, carbsPer100g: 9.4 },
-  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b05", name: "Котлета куряча на пару", caloriesPer100g: 168, proteinPer100g: 19.5, fatPer100g: 8.3, carbsPer100g: 3.9 },
+  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b01", name: "Сирники домашні", caloriesPer100g: 220, proteinPer100g: 15.4, fatPer100g: 9.8, carbsPer100g: 17.6, categorySlug: "dishes" },
+  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b02", name: "Вареники з картоплею", caloriesPer100g: 148, proteinPer100g: 4.2, fatPer100g: 3.4, carbsPer100g: 25.1, categorySlug: "dishes" },
+  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b03", name: "Салат з буряком і часником", caloriesPer100g: 96, proteinPer100g: 1.6, fatPer100g: 6.9, carbsPer100g: 7.2, categorySlug: "vegetables" },
+  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b04", name: "Голубці з м'ясом і рисом", caloriesPer100g: 132, proteinPer100g: 7.6, fatPer100g: 7.1, carbsPer100g: 9.4, categorySlug: "dishes" },
+  { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b05", name: "Котлета куряча на пару", caloriesPer100g: 168, proteinPer100g: 19.5, fatPer100g: 8.3, carbsPer100g: 3.9, categorySlug: "meat-fish-eggs" },
   { id: "8e1c4a7b-2f3d-4e5a-9b6c-0d1e2f3a4b06", name: "Узвар без цукру", caloriesPer100g: 24, proteinPer100g: 0.3, fatPer100g: 0, carbsPer100g: 5.8 },
 ].map((product) => Object.freeze<Product>({ ...product, source: "custom" })));
 
@@ -263,6 +267,11 @@ export function getProfile(storage?: Storage | null): UserProfile | null {
 /** Каталог і власні продукти. */
 export function getProducts(storage?: Storage | null): Product[] {
   return getAppState(storage).products;
+}
+
+/** Довідник категорій продуктів у порядку sortOrder. */
+export function getCategories(): readonly Readonly<ProductCategory>[] {
+  return PRODUCT_CATEGORIES;
 }
 
 /** Записи щоденника; з `date` — лише записи цієї дати. */

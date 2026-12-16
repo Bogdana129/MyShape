@@ -41,6 +41,14 @@ export interface Product {
   fatPer100g: number;
   carbsPer100g: number;
   source: ProductSource;
+  /** Slug категорії; відсутнє — без категорії. */
+  categorySlug?: string;
+}
+
+export interface ProductCategory {
+  slug: string;
+  name: string;
+  sortOrder: number;
 }
 
 export interface FoodEntry {

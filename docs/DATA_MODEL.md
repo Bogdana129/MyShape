@@ -89,8 +89,23 @@ UserProfile  →  CaloriePlan   (обчислюване, не зберігаєт
 | `fatPer100g` | `number` | так | 0–100, один знак після коми |
 | `carbsPer100g` | `number` | так | 0–100, один знак після коми |
 | `source` | `ProductSource` | так | `"catalog"` або `"custom"` |
+| `categorySlug` | `string` | ні | `slug` категорії з довідника `ProductCategory`; у каталожного продукту є завжди, у власного — за вибором; відсутнє або невідоме значення означає «без категорії» |
 
 Каталожний продукт не редагується і не видаляється. Власний продукт можна створити. Редагування власного продукту змінює лише майбутні розрахунки; уже збережені записи щоденника лишаються зі знімком.
+
+### ProductCategory
+
+Категорія продуктів для фільтрації каталогу (MSH-18). Незмінний довідник у коді (`src/lib/catalog.ts`), у `localStorage` не пишеться.
+
+| Поле | Тип | Обов’язкове | Правила |
+| --- | --- | --- | --- |
+| `slug` | `string` | так | стабільний ключ: `a-z0-9` і дефіси, унікальний |
+| `name` | `string` | так | назва українською, 1–50 символів, унікальна |
+| `sortOrder` | `number` | так | ціле; порядок у списку фільтра |
+
+Довідник (у порядку `sortOrder`): `meat-fish-eggs` «М'ясо, риба та яйця», `dairy` «Молочні продукти», `grains-bread` «Крупи та хліб», `vegetables` «Овочі», `fruits` «Фрукти», `dishes` «Готові страви», `oils-fats` «Олії та жири».
+
+Фільтр каталогу: «Усі категорії», одна категорія або «Без категорії» (продукти без `categorySlug` чи з невідомим значенням). Пошук за назвою і фільтр діють разом.
 
 ### FoodEntry
 
@@ -176,7 +191,8 @@ interface AppState {
 | Сутність | Мок-записи | Зміст |
 | --- | --- | --- |
 | `UserProfile` | 5 | Олена (профіль А, профіль деморежиму), Андрій (профіль Б), Ірина, Максим, Софія: дефіцит, утримання й профіцит |
-| `Product` | 6 | власні продукти (`source: "custom"`); 19 каталожних продуктів беруться з `src/lib/catalog.ts` |
+| `Product` | 6 | власні продукти (`source: "custom"`), п'ять із категорією й один («Узвар без цукру») без неї; 19 каталожних продуктів беруться з `src/lib/catalog.ts` |
+| `ProductCategory` | 7 | довідник категорій із `src/lib/catalog.ts`; `getCategories()` повертає його через `data.ts` |
 | `FoodEntry` | 7 | шість порцій за сьогодні в усіх прийомах їжі й одна за вчора; знімок рахується `calculatePortion` |
 | `WeightEntry` | 7 | щотижневі зважування від 72.4 до 70 кг, останнє — сьогодні |
 | `CaloriePlan`, `DailySummary`, `WeightProgress` | — | не зберігаються: `getCaloriePlan`, `getDailySummary`, `getWeightProgress` обчислюють їх |
@@ -233,6 +249,14 @@ export interface Product {
   fatPer100g: number;
   carbsPer100g: number;
   source: ProductSource;
+  /** Slug категорії; відсутнє — без категорії. */
+  categorySlug?: string;
+}
+
+export interface ProductCategory {
+  slug: string;
+  name: string;
+  sortOrder: number;
 }
 
 export interface FoodEntry {
@@ -488,10 +512,11 @@ erDiagram
 | `AppState` | Таблиця |
 | --- | --- |
 | `profile` | `profiles` (+ `user_id`) |
-| `products` | `products` (каталог — `user_id` порожній; власні — з `user_id`) |
+| `products` | `products` (каталог — `user_id` порожній; власні — з `user_id`); `categorySlug` ↔ `category_id` через `categories.slug` |
+| довідник `ProductCategory` (у коді) | `categories` (`slug`, `name`, `sort_order`) |
 | `foodEntries` | `meals` + `meal_items` |
 | `weightEntries` | `weight_history` (+ `user_id`) |
 
-`goals`, `categories`, `diets`, `user_diets`, `workouts`, `exercises`, `workout_exercises`, `water_intake`, `meal_plans` і `notifications` мають відповідники лише в базі: застосунок MVP їх не використовує.
+`goals`, `diets`, `user_diets`, `workouts`, `exercises`, `workout_exercises`, `water_intake`, `meal_plans` і `notifications` мають відповідники лише в базі: застосунок MVP їх не використовує.
 
 Перевірка схеми — `supabase/tests/schema_checks.sql`; резервна копія стану до MSH-14 зберігається лише локально в `supabase/backups/20261216_before_extend_schema/` (тека в `.gitignore`, у репозиторії її немає).
