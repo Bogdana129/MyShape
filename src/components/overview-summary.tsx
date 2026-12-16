@@ -3,13 +3,13 @@
 import { use, useState } from "react";
 import { browser } from "react-dom";
 import { CaloriePlanCard } from "@/components/calorie-plan-card";
-import { loadState } from "@/lib/storage";
+import { getProfile } from "@/lib/data";
 
 /** Дані профілю й добова норма на огляді. Показується лише всередині ProfileRequired. */
 export function OverviewSummary() {
   use(browser("Профіль зберігається в localStorage браузера."));
 
-  const [profile] = useState(() => loadState().profile);
+  const [profile] = useState(() => getProfile());
   if (!profile) {
     return null;
   }

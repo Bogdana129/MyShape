@@ -12,7 +12,7 @@ import {
   type ProfileFormValues,
 } from "@/lib/profile";
 import { CaloriePlanCard } from "@/components/calorie-plan-card";
-import { loadState, saveState } from "@/lib/storage";
+import { getAppState, getProfile, saveAppState } from "@/lib/data";
 import type { ActivityLevel, UserProfile } from "@/types/domain";
 
 const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
@@ -51,7 +51,7 @@ export function ProfileForm() {
 
   // Збережений профіль: від нього рахується норма, поки форма може містити незбережені зміни.
   const [savedProfile, setSavedProfile] = useState<UserProfile | null>(
-    () => loadState().profile,
+    () => getProfile(),
   );
   const [values, setValues] = useState<ProfileFormValues>(() =>
     profileToFormValues(savedProfile),
@@ -72,8 +72,8 @@ export function ProfileForm() {
       setSaved(false);
       return;
     }
-    const next = saveProfile(loadState(), result.input);
-    saveState(next);
+    const next = saveProfile(getAppState(), result.input);
+    saveAppState(next);
     setErrors({});
     setSavedProfile(next.profile);
     setValues(profileToFormValues(next.profile));

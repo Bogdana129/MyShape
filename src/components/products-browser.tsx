@@ -12,7 +12,7 @@ import {
   type ProductField,
   type ProductFormValues,
 } from "@/lib/products";
-import { loadState, saveState } from "@/lib/storage";
+import { getAppState, getProducts, saveAppState } from "@/lib/data";
 import type { Product } from "@/types/domain";
 
 const inputClass =
@@ -30,7 +30,7 @@ const FIELDS: { field: ProductField; label: string; inputMode: "text" | "numeric
 export function ProductsBrowser() {
   use(browser("Продукти зберігаються в localStorage браузера."));
 
-  const [products, setProducts] = useState<Product[]>(() => loadState().products);
+  const [products, setProducts] = useState<Product[]>(() => getProducts());
   const [query, setQuery] = useState("");
   const [values, setValues] = useState<ProductFormValues>(EMPTY_PRODUCT_FORM);
   const [errors, setErrors] = useState<ProductErrors>({});
@@ -51,8 +51,8 @@ export function ProductsBrowser() {
       setAdded(null);
       return;
     }
-    const { state, product } = addCustomProduct(loadState(), result.input);
-    saveState(state);
+    const { state, product } = addCustomProduct(getAppState(), result.input);
+    saveAppState(state);
     setProducts(state.products);
     setValues(EMPTY_PRODUCT_FORM);
     setErrors({});

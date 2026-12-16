@@ -20,7 +20,7 @@ import {
 import { DaySummary } from "@/components/day-summary";
 import { FoodEntryRow } from "@/components/food-entry-row";
 import { calculateCaloriePlan } from "@/lib/calories";
-import { loadState, saveState } from "@/lib/storage";
+import { getAppState, saveAppState } from "@/lib/data";
 import type { AppState, MealType } from "@/types/domain";
 
 const inputClass =
@@ -47,7 +47,7 @@ function FieldError({ field, errors }: { field: FoodEntryField; errors: FoodEntr
 export function DiaryView() {
   use(browser("Щоденник зберігається в localStorage браузера."));
 
-  const [state, setState] = useState<AppState>(() => loadState());
+  const [state, setState] = useState<AppState>(() => getAppState());
   const [date, setDate] = useState(() => toLocalDateString(new Date()));
   const [mealType, setMealType] = useState<MealType | "">("breakfast");
   const [productId, setProductId] = useState("");
@@ -62,7 +62,7 @@ export function DiaryView() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const current = loadState();
+    const current = getAppState();
     const result = validateFoodEntryForm(
       { date, mealType, productId, grams },
       current.products,
@@ -74,7 +74,7 @@ export function DiaryView() {
     }
     const entry = createFoodEntry(result.input);
     const next = addFoodEntry(current, entry);
-    saveState(next);
+    saveAppState(next);
     setState(next);
     setGrams("");
     setErrors({});
@@ -82,19 +82,19 @@ export function DiaryView() {
   }
 
   function handleUpdate(entryId: string, changes: FoodEntryChanges) {
-    const result = updateFoodEntry(loadState(), entryId, changes);
+    const result = updateFoodEntry(getAppState(), entryId, changes);
     if (!result.ok) {
       return result.errors;
     }
-    saveState(result.state);
+    saveAppState(result.state);
     setState(result.state);
     setAdded(null);
     return null;
   }
 
   function handleDelete(entryId: string) {
-    const next = deleteFoodEntry(loadState(), entryId);
-    saveState(next);
+    const next = deleteFoodEntry(getAppState(), entryId);
+    saveAppState(next);
     setState(next);
     setAdded(null);
   }

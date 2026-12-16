@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useState, type ReactNode } from "react";
 import { browser } from "react-dom";
-import { loadState } from "@/lib/storage";
+import { getProfile } from "@/lib/data";
 
 /**
  * Показує вміст лише за наявності збереженого профілю,
@@ -12,7 +12,7 @@ import { loadState } from "@/lib/storage";
 export function ProfileRequired({ children }: { children: ReactNode }) {
   use(browser("Профіль зберігається в localStorage браузера."));
 
-  const [hasProfile] = useState(() => loadState().profile !== null);
+  const [hasProfile] = useState(() => getProfile() !== null);
 
   if (hasProfile) {
     return children;

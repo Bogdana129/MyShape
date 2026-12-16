@@ -3,7 +3,7 @@
 import { use, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { toLocalDateString } from "@/lib/diary";
-import { loadState, saveState } from "@/lib/storage";
+import { getAppState, saveAppState } from "@/lib/data";
 import { WeightProgressCard } from "@/components/weight-progress-card";
 import {
   calculateWeightProgress,
@@ -40,7 +40,7 @@ function FieldError({ field, errors }: { field: WeightField; errors: WeightError
 export function ProgressView() {
   use(browser("Журнал ваги зберігається в localStorage браузера."));
 
-  const [state, setState] = useState<AppState>(() => loadState());
+  const [state, setState] = useState<AppState>(() => getAppState());
   const [date, setDate] = useState(() => toLocalDateString(new Date()));
   const [weightKg, setWeightKg] = useState("");
   const [errors, setErrors] = useState<WeightErrors>({});
@@ -59,8 +59,8 @@ export function ProgressView() {
       setSaved(false);
       return;
     }
-    const next = saveWeightEntry(loadState(), result.input, toLocalDateString(new Date()));
-    saveState(next);
+    const next = saveWeightEntry(getAppState(), result.input, toLocalDateString(new Date()));
+    saveAppState(next);
     setState(next);
     setWeightKg("");
     setErrors({});

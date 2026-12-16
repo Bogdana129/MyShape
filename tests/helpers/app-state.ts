@@ -1,33 +1,14 @@
 import { expect, type Page } from "@playwright/test";
+import { MOCK_PROFILES } from "../../src/lib/data";
 import type { AppState, UserProfile } from "../../src/types/domain";
 
 export const STORAGE_KEY = "myshape.v1";
 
-/** Контрольний профіль А з docs/ACCEPTANCE_CRITERIA.md. */
-export const PROFILE_A: UserProfile = {
-  id: "0f8fad5b-d9cb-469f-a165-70867728950e",
-  displayName: "Олена",
-  sex: "female",
-  ageYears: 30,
-  heightCm: 165,
-  currentWeightKg: 70,
-  targetWeightKg: 65,
-  activityLevel: "moderate",
-  updatedAt: "2026-12-10T09:00:00.000Z",
-};
+/** Контрольний профіль А з docs/ACCEPTANCE_CRITERIA.md (перший мок-профіль). */
+export const PROFILE_A: UserProfile = { ...MOCK_PROFILES[0] };
 
-/** Контрольний профіль Б з docs/ACCEPTANCE_CRITERIA.md. */
-export const PROFILE_B: UserProfile = {
-  id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  displayName: "Андрій",
-  sex: "male",
-  ageYears: 25,
-  heightCm: 180,
-  currentWeightKg: 80,
-  targetWeightKg: 80,
-  activityLevel: "moderate",
-  updatedAt: "2026-12-10T09:00:00.000Z",
-};
+/** Контрольний профіль Б з docs/ACCEPTANCE_CRITERIA.md (другий мок-профіль). */
+export const PROFILE_B: UserProfile = { ...MOCK_PROFILES[1] };
 
 /**
  * Записує стан у localStorage застосунку (список продуктів доповнить каталог
