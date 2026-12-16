@@ -1,9 +1,9 @@
 "use client";
 
-import { use, useState, type ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { browser } from "react-dom";
 import { ButtonLink } from "@/components/ui/button";
-import { getProfile } from "@/lib/data";
+import { useAppState } from "@/lib/data";
 
 /**
  * Показує вміст лише за наявності збереженого профілю,
@@ -12,7 +12,7 @@ import { getProfile } from "@/lib/data";
 export function ProfileRequired({ children }: { children: ReactNode }) {
   use(browser("Профіль зберігається в localStorage браузера."));
 
-  const [hasProfile] = useState(() => getProfile() !== null);
+  const hasProfile = useAppState().profile !== null;
 
   if (hasProfile) {
     return children;

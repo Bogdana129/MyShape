@@ -12,7 +12,7 @@ import {
   type ProfileFormValues,
 } from "@/lib/profile";
 import { CaloriePlanCard } from "@/components/calorie-plan-card";
-import { getAppState, getProfile, saveAppState } from "@/lib/data";
+import { getAppState, saveAppState, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -26,19 +26,32 @@ const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   very_active: "Дуже висока або фізична робота",
 };
 
+function sameFormValues(a: ProfileFormValues, b: ProfileFormValues): boolean {
+  return (Object.keys(a) as ProfileField[]).every((field) => a[field] === b[field]);
+}
+
 /** Форма єдиного профілю. Працює лише в браузері, бо читає localStorage. */
 export function ProfileForm() {
   use(browser("Профіль зберігається в localStorage браузера."));
 
   // Збережений профіль: від нього рахується норма, поки форма може містити незбережені зміни.
-  const [savedProfile, setSavedProfile] = useState<UserProfile | null>(
-    () => getProfile(),
-  );
+  const savedProfile = useAppState().profile;
   const [values, setValues] = useState<ProfileFormValues>(() =>
     profileToFormValues(savedProfile),
   );
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saved, setSaved] = useState(false);
+
+  // Профіль змінився поза формою (зважування оновило поточну вагу, інша вкладка):
+  // поля без змін користувача показують нові значення, щоб «Зберегти» не затерло їх
+  // старими; розпочаті правки лишаються.
+  const [shownProfile, setShownProfile] = useState<UserProfile | null>(savedProfile);
+  if (shownProfile !== savedProfile) {
+    setShownProfile(savedProfile);
+    if (sameFormValues(values, profileToFormValues(shownProfile))) {
+      setValues(profileToFormValues(savedProfile));
+    }
+  }
 
   function update<K extends ProfileField>(field: K, value: ProfileFormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -56,7 +69,6 @@ export function ProfileForm() {
     const next = saveProfile(getAppState(), result.input);
     saveAppState(next);
     setErrors({});
-    setSavedProfile(next.profile);
     setValues(profileToFormValues(next.profile));
     setSaved(true);
   }

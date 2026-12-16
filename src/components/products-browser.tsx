@@ -17,13 +17,12 @@ import {
   type ProductFilters,
   type ProductFormValues,
 } from "@/lib/products";
-import { getAppState, getCategories, getProducts, saveAppState } from "@/lib/data";
+import { getAppState, getCategories, saveAppState, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
 import { SectionTitle } from "@/components/ui/heading";
 import { StatusMessage } from "@/components/ui/status-message";
-import type { Product } from "@/types/domain";
 
 const FIELDS: { field: Exclude<ProductField, "categorySlug">; label: string; inputMode: "text" | "numeric" | "decimal" }[] = [
   { field: "name", label: "Назва", inputMode: "text" },
@@ -37,7 +36,7 @@ const FIELDS: { field: Exclude<ProductField, "categorySlug">; label: string; inp
 export function ProductsBrowser() {
   use(browser("Продукти зберігаються в localStorage браузера."));
 
-  const [products, setProducts] = useState<Product[]>(() => getProducts());
+  const { products } = useAppState();
   const [filters, setFilters] = useState<ProductFilters>(EMPTY_PRODUCT_FILTERS);
   const [values, setValues] = useState<ProductFormValues>(EMPTY_PRODUCT_FORM);
   const [errors, setErrors] = useState<ProductErrors>({});
@@ -67,7 +66,6 @@ export function ProductsBrowser() {
     }
     const { state, product } = addCustomProduct(getAppState(), result.input);
     saveAppState(state);
-    setProducts(state.products);
     setValues(EMPTY_PRODUCT_FORM);
     setErrors({});
     setAdded(product.name);

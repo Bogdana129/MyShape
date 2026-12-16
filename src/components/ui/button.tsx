@@ -25,11 +25,22 @@ export function buttonClassName(variant: ButtonVariant = "primary", className?: 
   return className ? `${BUTTON_VARIANTS[variant]} ${className}` : BUTTON_VARIANTS[variant];
 }
 
+/** Вигляд вимкненої кнопки; додається лише до вимкненої, тож активні кнопки не змінюються. */
+const DISABLED_CLASS = "cursor-not-allowed opacity-60";
+
 type ButtonProps = ComponentProps<"button"> & { variant?: ButtonVariant };
 
 /** Кнопка; за замовчуванням type="button", для форми передайте type="submit". */
-export function Button({ variant = "primary", className, type = "button", ...props }: ButtonProps) {
-  return <button type={type} className={buttonClassName(variant, className)} {...props} />;
+export function Button({ variant = "primary", className, type = "button", disabled, ...props }: ButtonProps) {
+  const extra = disabled ? [DISABLED_CLASS, className].filter(Boolean).join(" ") : className;
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      className={buttonClassName(variant, extra)}
+      {...props}
+    />
+  );
 }
 
 type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant };

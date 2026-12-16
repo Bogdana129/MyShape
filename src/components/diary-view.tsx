@@ -1,8 +1,10 @@
 "use client";
 
-import { use, useState, type FormEvent } from "react";
+import { use, useRef, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import {
+  FOOD_ENTRY_FIELDS,
+  FOOD_ENTRY_SAVE_ERROR_MESSAGE,
   MEAL_LABELS,
   MEAL_TYPES,
   addFoodEntry,
@@ -15,29 +17,40 @@ import {
   validateFoodEntryForm,
   type FoodEntryChanges,
   type FoodEntryErrors,
+  type FoodEntryInput,
 } from "@/lib/diary";
 import { DaySummary } from "@/components/day-summary";
 import { FoodEntryRow } from "@/components/food-entry-row";
 import { calculateCaloriePlan } from "@/lib/calories";
-import { getAppState, saveAppState } from "@/lib/data";
+import { getAppState, saveAppState, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
+import { FieldError, FormError, Input, Select, fieldErrorProps } from "@/components/ui/field";
 import { SectionTitle } from "@/components/ui/heading";
 import { StatusMessage } from "@/components/ui/status-message";
-import type { AppState, MealType } from "@/types/domain";
+import type { MealType } from "@/types/domain";
+
+/** Дочекатися, поки браузер відмалює поточний стан (кнопку «Збереження…»). */
+function waitForPaint(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+}
 
 /** Щоденник обраного дня і форма додавання порції. Показується лише з профілем. */
 export function DiaryView() {
   use(browser("Щоденник зберігається в localStorage браузера."));
 
-  const [state, setState] = useState<AppState>(() => getAppState());
+  const state = useAppState();
   const [date, setDate] = useState(() => toLocalDateString(new Date()));
   const [mealType, setMealType] = useState<MealType | "">("breakfast");
   const [productId, setProductId] = useState("");
   const [grams, setGrams] = useState("");
   const [errors, setErrors] = useState<FoodEntryErrors>({});
   const [added, setAdded] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  // Синхронний прапорець: стан React оновлюється не миттєво, а повторне
+  // надсилання (подвійний клік, Enter під час кліку) має бути відхилене одразу.
+  const savingRef = useRef(false);
 
   const dayEntries = entriesForDate(state.foodEntries, date);
   const summary = state.profile
@@ -46,23 +59,47 @@ export function DiaryView() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const current = getAppState();
-    const result = validateFoodEntryForm(
-      { date, mealType, productId, grams },
-      current.products,
-    );
-    if (!result.ok) {
-      setErrors(result.errors);
-      setAdded(null);
+    if (savingRef.current) {
       return;
     }
-    const entry = createFoodEntry(result.input);
-    const next = addFoodEntry(current, entry);
-    saveAppState(next);
-    setState(next);
-    setGrams("");
+    setAdded(null);
+    setSaveError(null);
+
+    const result = validateFoodEntryForm(
+      { date, mealType, productId, grams },
+      getAppState().products,
+    );
+    if (!result.ok) {
+      // Введені значення лишаються в полях; фокус — на перше неправильне поле.
+      setErrors(result.errors);
+      const firstInvalid = FOOD_ENTRY_FIELDS.find((field) => result.errors[field]);
+      if (firstInvalid) {
+        document.getElementById(`entry-${firstInvalid}`)?.focus();
+      }
+      return;
+    }
+
     setErrors({});
-    setAdded(`${entry.productName}, ${entry.grams} г — ${entry.calories} ккал`);
+    savingRef.current = true;
+    setSaving(true);
+    void saveEntry(result.input);
+  }
+
+  async function saveEntry(input: FoodEntryInput) {
+    try {
+      await waitForPaint();
+      const entry = createFoodEntry(input);
+      const next = addFoodEntry(getAppState(), entry);
+      saveAppState(next);
+      setGrams("");
+      setAdded(`${entry.productName}, ${entry.grams} г — ${entry.calories} ккал`);
+    } catch {
+      // Значення полів не скидаються, щоб можна було повторити.
+      setSaveError(FOOD_ENTRY_SAVE_ERROR_MESSAGE);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   function handleUpdate(entryId: string, changes: FoodEntryChanges) {
@@ -71,7 +108,6 @@ export function DiaryView() {
       return result.errors;
     }
     saveAppState(result.state);
-    setState(result.state);
     setAdded(null);
     return null;
   }
@@ -79,7 +115,6 @@ export function DiaryView() {
   function handleDelete(entryId: string) {
     const next = deleteFoodEntry(getAppState(), entryId);
     saveAppState(next);
-    setState(next);
     setAdded(null);
   }
 
@@ -155,10 +190,11 @@ export function DiaryView() {
           </div>
 
           <div className="flex items-center gap-4 sm:col-span-3">
-            <Button type="submit">
-              Додати до щоденника
+            <Button type="submit" disabled={saving} aria-busy={saving}>
+              {saving ? "Збереження…" : "Додати до щоденника"}
             </Button>
             <StatusMessage>{added ? `Додано: ${added}.` : ""}</StatusMessage>
+            <FormError message={saveError} />
           </div>
         </form>
       </section>

@@ -53,20 +53,31 @@ function getBrowserStorage(): Storage | null {
 }
 
 /**
- * Читає стан. Ніколи не кидає виняток: відсутній ключ, не JSON,
- * неочікувана структура або недоступне сховище дають порожній стан.
+ * Збережений текст стану з ключа STORAGE_KEY або null, якщо його немає
+ * чи сховище недоступне. Ніколи не кидає виняток.
  */
-export function loadState(
+export function readStoredText(
   storage: Storage | null = getBrowserStorage(),
-): AppState {
+): string | null {
   if (!storage) {
+    return null;
+  }
+  try {
+    return storage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Розбирає збережений текст стану. Ніколи не кидає виняток: null, не JSON
+ * або неочікувана структура дають порожній стан.
+ */
+export function parseState(raw: string | null): AppState {
+  if (raw === null) {
     return createEmptyState();
   }
   try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (raw === null) {
-      return createEmptyState();
-    }
     const parsed: unknown = JSON.parse(raw);
     if (!isAppState(parsed)) {
       return createEmptyState();
@@ -76,6 +87,16 @@ export function loadState(
   } catch {
     return createEmptyState();
   }
+}
+
+/**
+ * Читає стан. Ніколи не кидає виняток: відсутній ключ, не JSON,
+ * неочікувана структура або недоступне сховище дають порожній стан.
+ */
+export function loadState(
+  storage: Storage | null = getBrowserStorage(),
+): AppState {
+  return parseState(readStoredText(storage));
 }
 
 /** Записує весь стан у ключ STORAGE_KEY. Без сховища нічого не робить. */

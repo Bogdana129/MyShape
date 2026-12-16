@@ -26,13 +26,30 @@ export function fieldErrorProps(message: string | undefined, errorId: string) {
   return message ? { "aria-invalid": true, "aria-describedby": errorId } : {};
 }
 
+const ERROR_TEXT_CLASS = "text-sm text-red-700 dark:text-red-400";
+
 /** Текст помилки під полем; без повідомлення нічого не показує. */
 export function FieldError({ id, message }: { id: string; message: string | undefined }) {
   if (!message) {
     return null;
   }
   return (
-    <p id={id} className="text-sm text-red-700 dark:text-red-400">
+    <p id={id} className={ERROR_TEXT_CLASS}>
+      {message}
+    </p>
+  );
+}
+
+/**
+ * Помилка рівня форми, не прив'язана до поля (наприклад, не вдалося зберегти).
+ * role="alert" — програми читання з екрана оголошують її одразу.
+ */
+export function FormError({ message }: { message: string | null | undefined }) {
+  if (!message) {
+    return null;
+  }
+  return (
+    <p role="alert" className={ERROR_TEXT_CLASS}>
       {message}
     </p>
   );

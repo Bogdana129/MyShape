@@ -54,6 +54,17 @@ export const FOOD_ENTRY_ERROR_MESSAGES = {
   grams: "Вага порції — від 1 до 2000 г, не більше одного знака після коми.",
 } as const satisfies Record<FoodEntryField, string>;
 
+/** Порядок полів форми запису на екрані: фокус переходить на перше неправильне. */
+export const FOOD_ENTRY_FIELDS: readonly FoodEntryField[] = [
+  "date",
+  "mealType",
+  "productId",
+  "grams",
+];
+
+/** Помилка рівня форми: сховище браузера не прийняло запис. */
+export const FOOD_ENTRY_SAVE_ERROR_MESSAGE = "Не вдалося зберегти запис. Спробуйте ще раз.";
+
 /** Локальна дата у форматі YYYY-MM-DD. */
 export function toLocalDateString(date: Date): string {
   const year = date.getFullYear();

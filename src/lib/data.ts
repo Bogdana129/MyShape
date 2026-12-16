@@ -1,7 +1,15 @@
+import { useSyncExternalStore } from "react";
 import { calculateCaloriePlan, calculatePortion } from "@/lib/calories";
 import { CATALOG_PRODUCTS, PRODUCT_CATEGORIES, isCatalogId, mergeCatalog } from "@/lib/catalog";
 import { summarizeDay, toLocalDateString } from "@/lib/diary";
-import { loadState, saveState } from "@/lib/storage";
+import {
+  STORAGE_KEY,
+  createEmptyState,
+  loadState,
+  parseState,
+  readStoredText,
+  saveState,
+} from "@/lib/storage";
 import { calculateWeightProgress } from "@/lib/weight";
 import type {
   AppState,
@@ -26,6 +34,10 @@ import type {
  *   ніколи не затираються.
  * - CaloriePlan, DailySummary і WeightProgress не мають мок-записів і не
  *   зберігаються: функції нижче обчислюють їх із поточного стану.
+ * - Клієнтські компоненти читають стан хуком `useAppState()`, а не копіюють його
+ *   у власний `useState`: з `cacheComponents` Next.js ховає сторінку під час
+ *   переходу разом зі станом React, і така копія застаріла б. `saveAppState`
+ *   повідомляє всі відкриті екрани, тож кожен бачить актуальні дані.
  */
 
 /* ------------------------------------------------------------------ */
@@ -254,9 +266,67 @@ export function getAppState(storage?: Storage | null): AppState {
   return loadState(storage);
 }
 
-/** Зберігає весь стан застосунку. */
+/** Подія вікна, якою saveAppState повідомляє екрани про новий стан. */
+const STATE_CHANGE_EVENT = "myshape:state-change";
+
+/**
+ * Зберігає весь стан застосунку й повідомляє екрани, що читають його через
+ * useAppState. Якщо сховище не прийняло запис, кидає виняток і нікого не повідомляє.
+ */
 export function saveAppState(state: AppState, storage?: Storage | null): void {
   saveState(state, storage);
+  if (storage === undefined && typeof window !== "undefined") {
+    window.dispatchEvent(new Event(STATE_CHANGE_EVENT));
+  }
+}
+
+/** Підписка на зміни стану: збереження на цій вкладці й в інших вкладках. */
+function subscribeAppState(onChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      onChange();
+    }
+  };
+  window.addEventListener(STATE_CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(STATE_CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+let snapshot: { key: string; state: AppState } | null = null;
+
+/**
+ * Поточний стан для useSyncExternalStore: той самий об'єкт, доки збережений
+ * текст не змінився. На сторінці з `?demo=1` спершу заповнює порожнє сховище.
+ */
+function getAppStateSnapshot(): AppState {
+  const demo = isDemoRequested();
+  const snapshotKey = () => {
+    const raw = readStoredText();
+    return { raw, key: `${demo ? "demo" : "user"}|${raw === null ? "null" : `text:${raw}`}` };
+  };
+  let { raw, key } = snapshotKey();
+  if (snapshot?.key === key) {
+    return snapshot.state;
+  }
+  if (demo && loadDemoData()) {
+    ({ raw, key } = snapshotKey());
+  }
+  snapshot = { key, state: parseState(raw) };
+  return snapshot.state;
+}
+
+const SERVER_SNAPSHOT: AppState = createEmptyState();
+
+/**
+ * Актуальний стан застосунку для клієнтських компонентів. Оновлюється після
+ * кожного saveAppState (і збереження в іншій вкладці), зокрема на сторінках,
+ * які Next.js приховав під час переходу і показав знову.
+ */
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribeAppState, getAppStateSnapshot, () => SERVER_SNAPSHOT);
 }
 
 /** Збережений профіль або null. */
