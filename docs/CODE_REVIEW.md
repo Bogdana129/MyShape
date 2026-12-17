@@ -59,7 +59,7 @@
 | 4 | `src/lib/diary.ts` : 68–88; `src/lib/weight.ts` : 2 | `import { isValidDateString } from "@/lib/diary";` | 4 | середній | Перенести `toLocalDateString` і `isValidDateString` у `src/lib/date.ts`; `daysBefore` лишається в `data.ts` | Відкрито |
 | 5 | 6 компонентів, 19 місць, наприклад `profile-form.tsx` : 125–137 | `<label htmlFor="ageYears" className="font-medium">…</label> <Input …/> <FieldError …/>` | 4 | середній | Компонент `Field` у `src/components/ui/field.tsx` | Відкрито |
 | 6 | Коміти `06594e4`, `d8701f9` | `06594e4` (головний екран) змінив 22 файли, зокрема `src/components/ui/*` і критерій закритої MSH-17 (`ACCEPTANCE_CRITERIA.md:142`); `d8701f9` (стани щоденника) переписав `src/app/page.tsx` і видалив `overview-error-boundary.tsx` | 5 | середній | Зміни спільного коду й критеріїв інших задач — окремими комітами чи задачами | Прийнято до відома: зміни вже в `main`, відкат не потрібен |
-| 7 | `src/lib/diary.ts` : 101–103, 113, 155, 174–181; `food-entry-row.tsx` : 13 | `MEAL_TYPES.includes(values.mealType as MealType) ? (values.mealType as MealType) : null` (двічі) · `parseOneDecimalInRange(…, 1, 2000)` (двічі) | 4 | низький | `parseMealType`, `parseGrams`, тип `FoodEntryEditErrors` у `diary.ts` | Відкрито |
+| 7 | `src/lib/diary.ts` : 101–103, 113, 155, 174–181; `food-entry-row.tsx` : 13 | `MEAL_TYPES.includes(values.mealType as MealType) ? (values.mealType as MealType) : null` (двічі) · `parseOneDecimalInRange(…, 1, 2000)` (двічі) | 4 | низький | `parseMealType`, `parseGrams`, тип `FoodEntryEditErrors` у `diary.ts` | Виправлено, `d4c9a80` |
 | 8 | `src/app/layout.tsx` : 11–14, 49; `globals.css` : 30 | `const geistMono = Geist_Mono({ … })`, клас `font-mono` ніде не використовується | 3 | низький | Прибрати шрифт або залишити свідомо (він описаний у `docs/DESIGN.md:40`) | Відкрито |
 | 9 | `profile-form.tsx` : 81; `products-browser.tsx` : 104–124; `progress-view.tsx` : 106 | `<p className="rounded-md bg-emerald-50 p-3 text-emerald-900 …">` · `<p className="text-zinc-600 dark:text-zinc-400">Записів ще немає.</p>` | 4 | низький | `EmptyState` і плашка з `ui/` під час переведення екранів на токени | Відкрито |
 
@@ -92,5 +92,5 @@
 
 | Пункт | Що зроблено | Перевірка | Коміт |
 |---|---|---|---|
-| 7 | — | — | — |
+| 7 | Перевірку прийому їжі й ваги порції винесено в `parseMealType` і `parseGrams`; тип `FoodEntryEditErrors` замість трьох однакових описів (`diary.ts`, `food-entry-row.tsx`) | `npm run build` — успішно; `npx playwright test` — 133 passed | `d4c9a80` |
 | 4 | — | — | — |
