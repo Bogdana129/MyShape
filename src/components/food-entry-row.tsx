@@ -5,12 +5,11 @@ import {
   MEAL_LABELS,
   MEAL_TYPES,
   type FoodEntryChanges,
+  type FoodEntryEditErrors,
 } from "@/lib/diary";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
 import type { FoodEntry, MealType } from "@/types/domain";
-
-type EditErrors = Partial<Record<"grams" | "mealType", string>>;
 
 /** Запис щоденника з діями зміни та видалення. */
 export function FoodEntryRow({
@@ -20,14 +19,14 @@ export function FoodEntryRow({
 }: {
   entry: FoodEntry;
   /** Повертає помилки або null, якщо зміни збережено. */
-  onSave: (changes: FoodEntryChanges) => EditErrors | null;
+  onSave: (changes: FoodEntryChanges) => FoodEntryEditErrors | null;
   onDelete: () => void;
 }) {
   const id = useId();
   const [editing, setEditing] = useState(false);
   const [grams, setGrams] = useState("");
   const [mealType, setMealType] = useState<MealType | "">(entry.mealType);
-  const [errors, setErrors] = useState<EditErrors>({});
+  const [errors, setErrors] = useState<FoodEntryEditErrors>({});
 
   function startEditing() {
     setGrams(String(entry.grams));

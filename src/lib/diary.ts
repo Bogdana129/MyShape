@@ -36,6 +36,9 @@ export type FoodEntryField = keyof FoodEntryFormValues;
 
 export type FoodEntryErrors = Partial<Record<FoodEntryField, string>>;
 
+/** Помилки форми зміни запису: лише вага порції й прийом їжі. */
+export type FoodEntryEditErrors = Pick<FoodEntryErrors, "grams" | "mealType">;
+
 export interface FoodEntryInput {
   date: string;
   mealType: MealType;
@@ -61,6 +64,16 @@ export const FOOD_ENTRY_FIELDS: readonly FoodEntryField[] = [
   "productId",
   "grams",
 ];
+
+/** Прийом їжі з поля форми або null, якщо значення не з MEAL_TYPES. */
+function parseMealType(value: string): MealType | null {
+  return MEAL_TYPES.includes(value as MealType) ? (value as MealType) : null;
+}
+
+/** Вага порції з поля форми: від 1 до 2000 г, не більше одного знака після коми; інакше null. */
+function parseGrams(value: string): number | null {
+  return parseOneDecimalInRange(value, 1, 2000);
+}
 
 /** Помилка рівня форми: сховище браузера не прийняло запис. */
 export const FOOD_ENTRY_SAVE_ERROR_MESSAGE = "Не вдалося зберегти запис. Спробуйте ще раз.";
@@ -98,9 +111,7 @@ export function validateFoodEntryForm(
     errors.date = FOOD_ENTRY_ERROR_MESSAGES.date;
   }
 
-  const mealType = MEAL_TYPES.includes(values.mealType as MealType)
-    ? (values.mealType as MealType)
-    : null;
+  const mealType = parseMealType(values.mealType);
   if (!mealType) {
     errors.mealType = FOOD_ENTRY_ERROR_MESSAGES.mealType;
   }
@@ -110,7 +121,7 @@ export function validateFoodEntryForm(
     errors.productId = FOOD_ENTRY_ERROR_MESSAGES.productId;
   }
 
-  const grams = parseOneDecimalInRange(values.grams, 1, 2000);
+  const grams = parseGrams(values.grams);
   if (grams === null) {
     errors.grams = FOOD_ENTRY_ERROR_MESSAGES.grams;
   }
@@ -152,7 +163,7 @@ export interface FoodEntryChanges {
 
 export type FoodEntryUpdateResult =
   | { ok: true; state: AppState }
-  | { ok: false; errors: Partial<Record<"grams" | "mealType", string>> };
+  | { ok: false; errors: FoodEntryEditErrors };
 
 export const PRODUCT_UNAVAILABLE_MESSAGE =
   "Продукту цього запису більше немає в списку, тож вагу змінити не можна.";
@@ -171,14 +182,12 @@ export function updateFoodEntry(
     return { ok: true, state };
   }
 
-  const errors: Partial<Record<"grams" | "mealType", string>> = {};
-  const grams = parseOneDecimalInRange(changes.grams, 1, 2000);
+  const errors: FoodEntryEditErrors = {};
+  const grams = parseGrams(changes.grams);
   if (grams === null) {
     errors.grams = FOOD_ENTRY_ERROR_MESSAGES.grams;
   }
-  const mealType = MEAL_TYPES.includes(changes.mealType as MealType)
-    ? (changes.mealType as MealType)
-    : null;
+  const mealType = parseMealType(changes.mealType);
   if (!mealType) {
     errors.mealType = FOOD_ENTRY_ERROR_MESSAGES.mealType;
   }
