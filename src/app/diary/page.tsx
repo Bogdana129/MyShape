@@ -1,18 +1,18 @@
-import { Suspense } from "react";
+import { DiarySkeleton } from "@/components/diary-skeleton";
 import { DiaryView } from "@/components/diary-view";
-import { Loading } from "@/components/loading";
 import { PageTitle } from "@/components/ui/heading";
 import { ProfileRequired } from "@/components/profile-required";
+import { ScreenStates } from "@/components/screen-states";
 
 export default function DiaryPage() {
   return (
     <section className="flex flex-col gap-4">
       <PageTitle>Щоденник</PageTitle>
-      <Suspense fallback={<Loading />}>
+      <ScreenStates fallback={<DiarySkeleton />}>
         <ProfileRequired>
           <DiaryView />
         </ProfileRequired>
-      </Suspense>
+      </ScreenStates>
     </section>
   );
 }

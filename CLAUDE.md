@@ -31,11 +31,12 @@ MyShape — вебзастосунок для контролю харчуван�
 | `src/components/main-nav.tsx` | навігація між розділами (Головна, Профіль, Каталог, Щоденник, Прогрес); поточний розділ має `aria-current="page"` | є (MSH-05, MSH-15) |
 | `src/components/profile-form.tsx` | клієнтська форма профілю з поясненнями помилок біля полів | є (MSH-06) |
 | `src/components/profile-required.tsx` | показує вміст лише за наявності профілю, інакше запрошення | є (MSH-06) |
-| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді (`OverviewDataLoader` чекає на дані головної); заглушка, поки читається `localStorage` | є (MSH-06, MSH-07) |
-| `src/components/overview-skeleton.tsx`, `overview-error-boundary.tsx` | стани головної: скелетон (Loading) і межа помилок через `catchError` з «Спробувати ще раз» (Error) | є |
+| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді; заглушка, поки читається `localStorage` (профіль, каталог, прогрес) | є (MSH-06, MSH-07) |
+| `src/components/screen-states.tsx` | стани екрана: скелетон, поки `loadScreenData()` чекає (Loading), і межа помилок через `catchError` з «Спробувати ще раз» (Error); використовують головна й щоденник | є |
+| `src/components/overview-skeleton.tsx`, `diary-skeleton.tsx` | скелетони головної й щоденника | є |
 | `src/components/calorie-plan-card.tsx` | BMR, TDEE, режим і норма калорій з профілю | є (MSH-07) |
 | `src/components/products-browser.tsx` | пошук без урахування регістру, фільтр за категорією, порожні стани, список, форма власного продукту | є (MSH-08, MSH-18) |
-| `src/components/diary-view.tsx`, `food-entry-row.tsx` | вибір дати, додавання порції за `docs/FORMS.md` (кнопка «Збереження…», захист від подвійного надсилання, помилка збереження), групи прийомів їжі; зміна й видалення запису | є (MSH-09, MSH-11, MSH-19) |
+| `src/components/diary-view.tsx`, `food-entry-row.tsx` | порожній день («Додати першу порцію»), вибір дати, додавання порції за `docs/FORMS.md` (кнопка «Збереження…», захист від подвійного надсилання, помилка збереження), групи прийомів їжі; зміна й видалення запису | є (MSH-09, MSH-11, MSH-19) |
 | `src/components/day-summary.tsx` | спожите за день, норма, залишок і позначка перевищення | є (MSH-10) |
 | `src/components/progress-view.tsx`, `weight-progress-card.tsx` | форма й журнал зважувань; остання вага, різниця до цілі, зміна від старту | є (MSH-12, MSH-13) |
 | `src/types/domain.ts` | типи доменної моделі | є (MSH-01) |
@@ -55,6 +56,7 @@ MyShape — вебзастосунок для контролю харчуван�
 | `tests/msh-19-food-entry-form.spec.ts` | форма «Додати порцію» за критеріями `docs/FORMS.md` | є (MSH-19) |
 | `tests/msh-18-catalog-filters.spec.ts` | пошук, фільтр за категорією, порожні стани каталогу | є (MSH-18) |
 | `tests/home-ui-states.spec.ts` | стани Empty і Error головної, «Спробувати ще раз», `?simulate=` не діє в продакшн-збірці (тест сам збирає її й запускає на порту 3100) | є |
+| `tests/diary-ui-states.spec.ts` | стани Empty (порожній день, `?simulate=empty`) і Error щоденника, «Спробувати ще раз» | є |
 | `tests/ui-components.spec.ts` | базові компоненти: немає дубльованої розмітки, однакові класи елементів на екранах | є (MSH-17) |
 | `tests/data.spec.ts` | мок-дані, шар даних і деморежим | є (MSH-16) |
 | `tests/navigation.spec.ts` | навігація за Screen Map, підсвічування активного пункту, сторінка 404 | є (MSH-15) |

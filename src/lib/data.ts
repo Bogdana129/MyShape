@@ -277,18 +277,18 @@ export function getSimulation(): Simulation | null {
   return SIMULATIONS.find((simulation) => simulation === value) ?? null;
 }
 
-let overviewLoad: { simulation: Simulation | null; promise: Promise<void> } | null = null;
+let screenLoad: { simulation: Simulation | null; promise: Promise<void> } | null = null;
 
 /**
- * Завантаження даних головного екрана для `use()`: та сама обіцянка, доки
+ * Завантаження даних екрана (головна, щоденник) для `use()`: та сама обіцянка, доки
  * імітація не змінилася. `?simulate=slow` — затримка 2 с, `?simulate=error` —
  * помилка; інакше обіцянка виконується одразу. Після помилки наступний виклик
  * починає нову спробу (кнопка «Спробувати ще раз»).
  */
-export function loadOverviewData(): Promise<void> {
+export function loadScreenData(): Promise<void> {
   const simulation = getSimulation();
-  if (overviewLoad?.simulation === simulation) {
-    return overviewLoad.promise;
+  if (screenLoad?.simulation === simulation) {
+    return screenLoad.promise;
   }
   const promise = new Promise<void>((resolve, reject) => {
     if (simulation === "slow") {
@@ -300,10 +300,10 @@ export function loadOverviewData(): Promise<void> {
     }
   });
   const load = { simulation, promise };
-  overviewLoad = load;
+  screenLoad = load;
   promise.catch(() => {
-    if (overviewLoad === load) {
-      overviewLoad = null;
+    if (screenLoad === load) {
+      screenLoad = null;
     }
   });
   return promise;

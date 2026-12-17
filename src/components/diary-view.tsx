@@ -25,6 +25,7 @@ import { calculateCaloriePlan } from "@/lib/calories";
 import { getAppState, saveAppState, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FieldError, FormError, Input, Select, fieldErrorProps } from "@/components/ui/field";
 import { SectionTitle } from "@/components/ui/heading";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -198,6 +199,19 @@ export function DiaryView() {
           </div>
         </form>
       </section>
+
+      {dayEntries.length === 0 && (
+        <EmptyState
+          testId="diary-empty"
+          action={
+            <Button onClick={() => document.getElementById("entry-productId")?.focus()}>
+              Додати першу порцію
+            </Button>
+          }
+        >
+          За цей день ще немає записів.
+        </EmptyState>
+      )}
 
       <div className="flex flex-col gap-4">
         {MEAL_TYPES.map((type) => {
