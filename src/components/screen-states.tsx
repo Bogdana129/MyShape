@@ -5,10 +5,20 @@ import { catchError, type ErrorInfo } from "next/error";
 import { ErrorState } from "@/components/ui/error-state";
 import { loadScreenData } from "@/lib/data";
 
-/** Error: повідомлення й повторна спроба через retry(). */
-function ScreenError(_props: object, { error, retry }: ErrorInfo) {
+/**
+ * Error: повідомлення й повторна спроба через reset().
+ *
+ * Не retry(): той у переході (Transition) спершу перезавантажує сторінку з
+ * сервера (router.refresh) і лише потім рендерить вміст межі. Дані екрана
+ * беруться з localStorage, тож запит до сервера нічого не дає, а поки він
+ * триває, стара ErrorState лишається на екрані. Повторна спроба тоді
+ * читає адресу (`?simulate=`) не в момент натискання, а пізніше, і кнопка
+ * зникає або перемонтовується вже після того, як її знайшли.
+ * reset() рендерить вміст одразу, у тому ж обробнику натискання.
+ */
+function ScreenError(_props: object, { error, reset }: ErrorInfo) {
   const message = error instanceof Error ? error.message : "Не вдалося завантажити дані.";
-  return <ErrorState message={message} onRetry={retry} />;
+  return <ErrorState message={message} onRetry={reset} />;
 }
 
 const ScreenErrorBoundary = catchError(ScreenError);
