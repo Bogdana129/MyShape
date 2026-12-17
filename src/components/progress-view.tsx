@@ -2,7 +2,7 @@
 
 import { use, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
-import { toLocalDateString } from "@/lib/diary";
+import { toLocalDateString } from "@/lib/date";
 import { getAppState, saveAppState, useAppState } from "@/lib/data";
 import { WeightProgressCard } from "@/components/weight-progress-card";
 import {

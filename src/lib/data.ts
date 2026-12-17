@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { calculateCaloriePlan, calculatePortion } from "@/lib/calories";
 import { CATALOG_PRODUCTS, PRODUCT_CATEGORIES, isCatalogId, mergeCatalog } from "@/lib/catalog";
-import { summarizeDay, toLocalDateString } from "@/lib/diary";
+import { toLocalDateString } from "@/lib/date";
+import { summarizeDay } from "@/lib/diary";
 import {
   STORAGE_KEY,
   createEmptyState,

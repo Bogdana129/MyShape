@@ -1,5 +1,5 @@
 import { roundToOneDecimal } from "@/lib/calories";
-import { isValidDateString } from "@/lib/diary";
+import { isValidDateString } from "@/lib/date";
 import { createUuid } from "@/lib/id";
 import { parseOneDecimalInRange } from "@/lib/number-input";
 import type {

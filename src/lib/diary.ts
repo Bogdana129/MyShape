@@ -1,4 +1,5 @@
 import { calculatePortion, roundToOneDecimal } from "@/lib/calories";
+import { isValidDateString } from "@/lib/date";
 import { createUuid } from "@/lib/id";
 import { parseOneDecimalInRange } from "@/lib/number-input";
 import type {
@@ -77,28 +78,6 @@ function parseGrams(value: string): number | null {
 
 /** Помилка рівня форми: сховище браузера не прийняло запис. */
 export const FOOD_ENTRY_SAVE_ERROR_MESSAGE = "Не вдалося зберегти запис. Спробуйте ще раз.";
-
-/** Локальна дата у форматі YYYY-MM-DD. */
-export function toLocalDateString(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-/** Чи є рядок справжньою календарною датою YYYY-MM-DD. */
-export function isValidDateString(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
-  );
-}
 
 /** Перевіряє форму запису за межами з docs/DATA_MODEL.md. */
 export function validateFoodEntryForm(

@@ -12,7 +12,6 @@ import {
   deleteFoodEntry,
   entriesForDate,
   summarizeDay,
-  toLocalDateString,
   updateFoodEntry,
   validateFoodEntryForm,
   type FoodEntryChanges,
@@ -22,6 +21,7 @@ import {
 import { DaySummary } from "@/components/day-summary";
 import { FoodEntryRow } from "@/components/food-entry-row";
 import { calculateCaloriePlan } from "@/lib/calories";
+import { toLocalDateString } from "@/lib/date";
 import { getAppState, saveAppState, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
