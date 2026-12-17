@@ -15,9 +15,9 @@ export function EmptyState({
   return (
     <div
       data-testid={testId}
-      className="flex flex-col items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950"
+      className="flex flex-col items-start gap-3 rounded-card border border-primary-soft bg-primary-soft p-5"
     >
-      <p className="text-emerald-900 dark:text-emerald-100">{children}</p>
+      <p className="text-ink">{children}</p>
       {action}
     </div>
   );

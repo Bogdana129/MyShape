@@ -20,7 +20,7 @@ MyShape — вебзастосунок для контролю харчуван�
 
 | Шлях | Призначення | Стан |
 | --- | --- | --- |
-| `src/app/layout.tsx`, `globals.css` | спільний макет: шапка з навігацією, `<main>`, мова `uk`, шрифт Geist з кирилицею | є (MSH-05) |
+| `src/app/layout.tsx`, `globals.css` | спільний макет: бічна панель з логотипом і меню (на вузькому екрані — шапка), `<main>`, мова `uk`, шрифт Manrope з кирилицею; дизайн-токени (`docs/DESIGN.md`) | є (MSH-05) |
 | `src/app/page.tsx` | головна `/`: дані профілю й добова норма або запрошення заповнити профіль | є (MSH-05 – MSH-07, MSH-15) |
 | `src/app/not-found.tsx` | сторінка 404 для невідомих адрес: серверний компонент у спільному макеті, посилання на головну | є (MSH-15) |
 | `src/app/profile/page.tsx` | форма профілю та цільової ваги з добовою нормою | є (MSH-06, MSH-07) |
@@ -28,13 +28,13 @@ MyShape — вебзастосунок для контролю харчуван�
 | `src/app/diary/page.tsx` | щоденник: записи дня, підсумок, зміна й видалення; без профілю — запрошення | є (MSH-09 – MSH-11) |
 | `src/app/progress/page.tsx` | журнал зважувань і прогрес до цілі; без профілю — запрошення | є (MSH-12, MSH-13) |
 | `src/components/ui/` | базові компоненти без `"use client"`: `button` (`Button`, `ButtonLink`), `field` (`Input`, `Select`, `FieldError`, `fieldErrorProps`), `card`, `heading` (`PageTitle`, `SectionTitle`), `status-message`, `stat`; стани екрана (розділ «UI States» у `docs/PROJECT_DESIGN.md`): `skeleton`, `empty-state`, `error-state` | є (MSH-17) |
-| `src/components/main-nav.tsx` | навігація між розділами (Головна, Профіль, Каталог, Щоденник, Прогрес); поточний розділ має `aria-current="page"` | є (MSH-05, MSH-15) |
+| `src/components/main-nav.tsx` | навігація між розділами (Головна, Профіль, Каталог, Щоденник, Прогрес) з іконками; поточний розділ має `aria-current="page"` | є (MSH-05, MSH-15) |
 | `src/components/profile-form.tsx` | клієнтська форма профілю з поясненнями помилок біля полів | є (MSH-06) |
 | `src/components/profile-required.tsx` | показує вміст лише за наявності профілю, інакше запрошення | є (MSH-06) |
 | `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді; заглушка, поки читається `localStorage` (профіль, каталог, прогрес) | є (MSH-06, MSH-07) |
 | `src/components/screen-states.tsx` | стани екрана: скелетон, поки `loadScreenData()` чекає (Loading), і межа помилок через `catchError` з «Спробувати ще раз» (Error); використовують головна й щоденник | є |
 | `src/components/overview-skeleton.tsx`, `diary-skeleton.tsx` | скелетони головної й щоденника | є |
-| `src/components/calorie-plan-card.tsx` | BMR, TDEE, режим і норма калорій з профілю | є (MSH-07) |
+| `src/components/calorie-plan-card.tsx` | BMR, TDEE, режим і норма калорій з профілю; норма в кільці, як «Баланс калорій» у прототипі (головна й профіль) | є (MSH-07) |
 | `src/components/products-browser.tsx` | пошук без урахування регістру, фільтр за категорією, порожні стани, список, форма власного продукту | є (MSH-08, MSH-18) |
 | `src/components/diary-view.tsx`, `food-entry-row.tsx` | порожній день («Додати першу порцію»), вибір дати, додавання порції за `docs/FORMS.md` (кнопка «Збереження…», захист від подвійного надсилання, помилка збереження), групи прийомів їжі; зміна й видалення запису | є (MSH-09, MSH-11, MSH-19) |
 | `src/components/day-summary.tsx` | спожите за день, норма, залишок і позначка перевищення | є (MSH-10) |
@@ -77,7 +77,8 @@ MyShape — вебзастосунок для контролю харчуван�
 - [docs/PROJECT_DESIGN.md](docs/PROJECT_DESIGN.md) — актуальна Screen Map: екрани, маршрути, модальні вікна, відкладене.
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — сутності, межі полів, формули та TypeScript-інтерфейси.
 - [docs/TASKS.md](docs/TASKS.md) — задачі MSH-01 … MSH-19, залежності, цільові файли й повідомлення комітів.
-- [docs/design/](docs/design/) — знімки прототипу MyShape: `myshape-prototype-home.png` (головна), `myshape-prototype-diary.png` (щоденник), `myshape-prototype-catalog.png` (каталог).
+- [docs/design/](docs/design/) — знімки прототипу MyShape: `myshape-prototype-home.png` (головна), `myshape-prototype-diary.png` (щоденник), `myshape-prototype-catalog.png` (каталог), `initial.png` (початковий скріншот прототипу); `before.png` і `after.png` — головна до й після приведення до прототипу.
+- [docs/DESIGN.md](docs/DESIGN.md) — дизайн-токени (кольори, радіуси, типографіка) за прототипом; задані в `src/app/globals.css` (див. розділ «Дизайн»).
 - [docs/FORMS.md](docs/FORMS.md) — специфікація форм: поля, правила, тексти помилок і поведінка (форма «Додати порцію»).
 - [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) — критерії приймання з контрольними значеннями.
 
@@ -191,6 +192,23 @@ RLS і права:
 - Тексти інтерфейсу й назви продуктів — українською.
 - Без збереженого профілю огляд, щоденник і прогрес показують запрошення заповнити профіль, а не нулі.
 - Знімки прототипу — у [docs/design/](docs/design/): головна, щоденник і каталог. Вони — орієнтир вигляду, а не вимога до маршрутів: маршрути визначає Screen Map.
+
+**Стани екрана** (розділ «UI States» у [docs/PROJECT_DESIGN.md](docs/PROJECT_DESIGN.md); зараз — Головна й Щоденник):
+- **Loading** — скелетон основних блоків екрана з `Skeleton` (`components/ui/skeleton`), що повторює розмітку готового екрана, а не текст «Завантаження…». Скелетон містить прихований текст «Завантаження…» (`sr-only`): тести чекають, поки він зникне.
+- **Empty** — `EmptyState`: повідомлення про відсутність даних і кнопка першої дії. Без профілю — запрошення «Заповнити профіль» (`ProfileRequired`); порожній день щоденника — «Додати першу порцію». Замість нулів показуй порожній стан.
+- **Error** — `ErrorState`: повідомлення про помилку (`role="alert"`) і кнопка «Спробувати ще раз», що викликає `retry()` межі помилок. Loading і Error екрана задає обгортка `ScreenStates` (`src/components/screen-states.tsx`) навколо вмісту сторінки, під заголовком `PageTitle`.
+- **Success** — `StatusMessage` (`role="status"`) після збереження: «Додано: …», «Профіль збережено.» тощо.
+- **Імітація** — `?simulate=slow` (затримка 2 с), `?simulate=error`, `?simulate=empty` у `src/lib/data.ts`; діє лише при `process.env.NODE_ENV === "development"` і лише в браузері. `empty` змінює тільки показ через `useAppState()`; `getAppState()` і `saveAppState()` працюють зі справжніми даними, `localStorage` не змінюється.
+- Новий екран зі станами: скелетон у `fallback` для `ScreenStates`, порожній стан через `EmptyState`, тести Empty і Error у `tests/<екран>-ui-states.spec.ts` (у `main` шукай `getByRole("alert")`: оголошувач маршрутів Next.js теж має `role="alert"`).
+
+## Дизайн
+
+- Дизайн-токени — у [docs/DESIGN.md](docs/DESIGN.md), значення — у `src/app/globals.css` (змінні `--ms-*` з темними значеннями для `prefers-color-scheme: dark`, підключені через `@theme inline`). Класи: кольори `canvas`, `surface`, `surface-muted`, `border`, `ink`, `ink-muted`, `primary`, `primary-hover`, `primary-soft`, `primary-ink`, `on-primary`, `accent`, `success`, `danger`, `danger-soft`; радіуси `rounded-card`, `rounded-control`; розміри `text-page-title`, `text-section-title`, `text-stat`. Шрифт — Manrope (`--font-sans`).
+- Токени застосовано в `src/components/ui/`, спільному макеті (`layout.tsx`, `main-nav.tsx`) і на головному екрані. Там лише токени: без класів палітри Tailwind (`zinc`, `emerald`, `red`…), `white`/`black`, довільних кольорів `[#…]` і hex у коді. Інші екрани токенів поки не використовують; переводь екран на токени повністю і додай його файли до `TOKENIZED_FILES` у `tests/ui-components.spec.ts` (критерій MSH-17.8).
+- Префікс `dark:` з токенами не потрібен: тема змінює значення змінних.
+- Текст основного кольору на світлому чи `primary-soft` фоні — `text-primary-ink` (у темній темі він світлішає); `bg-primary` — лише для заливки під `text-on-primary`.
+- Новий колір, радіус чи розмір — спершу в `docs/DESIGN.md` і `globals.css` (з темним значенням), потім у коді.
+- Орієнтир вигляду — знімки в `docs/design/`; `before.png` і `after.png` показують головну до й після приведення до прототипу.
 
 ## 7. Робочий процес
 

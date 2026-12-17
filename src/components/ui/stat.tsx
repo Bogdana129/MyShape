@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 const VALUE_SIZES = {
   /** Головне число картки. */
-  large: "text-xl font-bold",
+  large: "text-stat font-bold text-ink",
   /** Допоміжне значення. */
-  default: "font-medium",
+  default: "font-medium text-ink",
 } as const;
 
 /** Показник у списку визначень `<dl>`: підпис і значення. */
@@ -28,7 +28,7 @@ export function Stat({
     : VALUE_SIZES[size];
   return (
     <div className="flex flex-col">
-      <dt className="text-sm text-zinc-500 dark:text-zinc-400">{label}</dt>
+      <dt className="text-sm text-ink-muted">{label}</dt>
       <dd data-testid={testId} className={valueClass}>
         {children}
       </dd>

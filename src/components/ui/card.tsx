@@ -1,7 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-const CARD_CLASS =
-  "rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900";
+const CARD_CLASS = "rounded-card border border-border bg-surface";
 
 type CardProps = HTMLAttributes<HTMLElement> & {
   /** Тег картки: розділ, блок або список. */

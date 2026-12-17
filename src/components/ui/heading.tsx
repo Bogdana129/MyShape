@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 /** Заголовок сторінки (h1). */
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-2xl font-bold">{children}</h1>;
+  return <h1 className="text-page-title font-bold text-ink">{children}</h1>;
 }
 
 const SECTION_TITLE_SIZES = {
-  default: "text-lg font-semibold",
+  default: "text-section-title font-semibold text-ink",
   /** Заголовок усередині картки, наприклад прийом їжі в щоденнику. */
-  small: "font-semibold",
+  small: "font-semibold text-ink",
 } as const;
 
 /** Заголовок розділу (h2); id потрібен для aria-labelledby розділу. */

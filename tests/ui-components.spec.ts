@@ -34,6 +34,26 @@ const DUPLICATED_MARKUP: { name: string; pattern: RegExp }[] = [
   { name: "локальні копії стилів і помилок", pattern: /\binputClass\b|\bsecondaryButton\b|function errorProps|function FieldError/ },
 ];
 
+/** Класи дизайн-токенів (docs/DESIGN.md, src/app/globals.css). */
+const TOKEN_CLASS =
+  /\b(?:bg|text|border|ring|outline|divide|fill|stroke)-(?:canvas|surface|surface-muted|border|ink|ink-muted|primary|primary-hover|primary-soft|primary-ink|on-primary|accent|success|danger|danger-soft)\b(?!-)|\brounded-(?:card|control)\b|\btext-(?:page-title|section-title|stat)\b/;
+
+/** Класи палітри Tailwind і довільні кольори — замість них мають бути токени. */
+const RAW_COLOR =
+  /\b(?:bg|text|border|ring|outline|divide|fill|stroke|from|via|to|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|\b(?:bg|text|border|fill|stroke)-(?:white|black)\b|-\[#|#[0-9a-fA-F]{3,8}\b/;
+
+/** Файли, у яких дизайн-токени вже застосовано: спільний макет і головний екран. */
+const TOKENIZED_FILES = [
+  "src/app/layout.tsx",
+  "src/app/page.tsx",
+  "src/components/main-nav.tsx",
+  "src/components/overview-summary.tsx",
+  "src/components/overview-skeleton.tsx",
+  "src/components/calorie-plan-card.tsx",
+  "src/components/profile-required.tsx",
+  "src/components/screen-states.tsx",
+].map((file) => join(file));
+
 function screenFiles(): string[] {
   return ["src/app", "src/components"].flatMap((dir) =>
     readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -85,6 +105,17 @@ test.describe("MSH-17. Базові компоненти UI (без браузе
       expect(users.length, uiModule).toBeGreaterThanOrEqual(1);
     }
   });
+
+  test("MSH-17.8: ui, макет і головний екран використовують лише дизайн-токени, інші екрани — ще ні", () => {
+    const uiFiles = ALL_UI_FILES.map((file) => join("src/components/ui", file));
+    for (const file of [...uiFiles, ...TOKENIZED_FILES]) {
+      const source = readFileSync(file, "utf8");
+      expect(source, `${file}: колір не з токенів`).not.toMatch(RAW_COLOR);
+    }
+    for (const file of screenFiles().filter((file) => !TOKENIZED_FILES.includes(file))) {
+      expect(readFileSync(file, "utf8"), `${file}: клас токена`).not.toMatch(TOKEN_CLASS);
+    }
+  });
 });
 
 test.describe("MSH-17. Однаковий вигляд елементів на екранах", () => {
@@ -109,7 +140,7 @@ test.describe("MSH-17. Однаковий вигляд елементів на �
     }
 
     expect([...sets]).toEqual([
-      "bg-emerald-600 font-semibold hover:bg-emerald-700 px-4 py-2 rounded-md text-white",
+      "bg-primary font-semibold hover:bg-primary-hover px-4 py-2 rounded-control text-on-primary",
     ]);
   });
 
@@ -128,13 +159,13 @@ test.describe("MSH-17. Однаковий вигляд елементів на �
     }
 
     expect([...fields]).toEqual([
-      "aria-invalid:border-red-600 bg-white border border-zinc-300 dark:bg-zinc-900 dark:border-zinc-700 px-3 py-2 rounded-md text-base w-full",
+      "aria-invalid:border-danger bg-surface border border-border px-3 py-2 rounded-control text-base text-ink w-full",
     ]);
-    expect([...statuses]).toEqual(["dark:text-emerald-400 text-emerald-700 text-sm"]);
-    expect([...pageTitles]).toEqual(["font-bold text-2xl"]);
+    expect([...statuses]).toEqual(["text-sm text-success"]);
+    expect([...pageTitles]).toEqual(["font-bold text-ink text-page-title"]);
 
     await openDemo(page, "/diary");
-    const cardBase = "bg-white border border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 rounded-lg";
+    const cardBase = "bg-surface border border-border rounded-card";
     for (const card of [page.getByTestId("day-summary"), page.getByTestId("meal-breakfast")]) {
       const classes = (await classSet(card)).split(" ");
       expect(classes).toEqual(expect.arrayContaining(cardBase.split(" ")));
@@ -152,6 +183,6 @@ test.describe("MSH-17. Однаковий вигляд елементів на �
     expect(errorId).toBe("weight-weightKg-error");
     const error = page.locator(`#${errorId}`);
     await expect(error).toBeVisible();
-    expect(await classSet(error)).toBe("dark:text-red-400 text-red-700 text-sm");
+    expect(await classSet(error)).toBe("text-danger text-sm");
   });
 });

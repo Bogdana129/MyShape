@@ -25,20 +25,26 @@ export function CaloriePlanCard({ profile }: { profile: UserProfile }) {
       as="section"
       data-testid="calorie-plan"
       aria-labelledby="calorie-plan-title"
-      className="flex flex-col gap-3 p-5"
+      className="flex flex-col gap-6 p-7"
     >
       <SectionTitle id="calorie-plan-title">Добова норма калорій</SectionTitle>
-      <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-400">
-        <span data-testid="plan-target">{plan.targetCalories} ккал</span>
-      </p>
-      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {rows.map((row) => (
-          <Stat key={row.testId} label={row.label} testId={row.testId} size="default">
-            {row.value}
-          </Stat>
-        ))}
-      </dl>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <div className="flex flex-col items-center gap-8 sm:flex-row sm:justify-center sm:gap-14">
+        {/* Кільце, як «Баланс калорій» у прототипі: норма в центрі. */}
+        <div className="flex size-48 shrink-0 flex-col items-center justify-center rounded-full border-14 border-primary-soft text-center">
+          <span data-testid="plan-target" className="flex flex-col items-center">
+            <span className="text-page-title font-bold text-ink">{plan.targetCalories}</span>{" "}
+            <span className="text-sm text-ink-muted">ккал</span>
+          </span>
+        </div>
+        <dl className="grid grid-cols-1 gap-4">
+          {rows.map((row) => (
+            <Stat key={row.testId} label={row.label} testId={row.testId} size="default">
+              {row.value}
+            </Stat>
+          ))}
+        </dl>
+      </div>
+      <p className="border-t border-border pt-4 text-sm text-ink-muted">
         Розрахунок за формулою Mifflin–St Jeor.
       </p>
     </Card>

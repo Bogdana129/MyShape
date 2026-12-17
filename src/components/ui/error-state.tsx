@@ -8,9 +8,9 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div
       data-testid="error-state"
-      className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-5 dark:border-red-900 dark:bg-red-950"
+      className="flex flex-col items-start gap-3 rounded-card border border-danger bg-danger-soft p-5"
     >
-      <p role="alert" className="text-red-700 dark:text-red-400">
+      <p role="alert" className="text-danger">
         {message}
       </p>
       <Button onClick={onRetry}>Спробувати ще раз</Button>

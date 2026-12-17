@@ -1,21 +1,78 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--ms-canvas);
+  --foreground: var(--ms-ink);
+
+  /* Дизайн-токени MyShape за прототипом (docs/DESIGN.md): базові компоненти
+     src/components/ui, макет і головний екран. */
+  --ms-canvas: #f8f8f5;
+  --ms-surface: #ffffff;
+  --ms-surface-muted: #f0f3ef;
+  --ms-border: #e3e7e2;
+  --ms-ink: #252e29;
+  --ms-ink-muted: #6a736d;
+  --ms-primary: #426b50;
+  --ms-primary-hover: #36583f;
+  --ms-primary-soft: #ddeee0;
+  --ms-primary-ink: #426b50;
+  --ms-on-primary: #ffffff;
+  --ms-accent: #f1eee6;
+  --ms-success: #426b50;
+  --ms-danger: #b91c1c;
+  --ms-danger-soft: #fef2f2;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
+
+  --color-canvas: var(--ms-canvas);
+  --color-surface: var(--ms-surface);
+  --color-surface-muted: var(--ms-surface-muted);
+  --color-border: var(--ms-border);
+  --color-ink: var(--ms-ink);
+  --color-ink-muted: var(--ms-ink-muted);
+  --color-primary: var(--ms-primary);
+  --color-primary-hover: var(--ms-primary-hover);
+  --color-primary-soft: var(--ms-primary-soft);
+  --color-primary-ink: var(--ms-primary-ink);
+  --color-on-primary: var(--ms-on-primary);
+  --color-accent: var(--ms-accent);
+  --color-success: var(--ms-success);
+  --color-danger: var(--ms-danger);
+  --color-danger-soft: var(--ms-danger-soft);
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+
+  --text-page-title: 2rem;
+  --text-page-title--line-height: 2.5rem;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.75rem;
+  --text-stat: 1.5rem;
+  --text-stat--line-height: 2rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ms-canvas: #0f1210;
+    --ms-surface: #18181b;
+    --ms-surface-muted: #27272a;
+    --ms-border: #3f3f46;
+    --ms-ink: #f4f4f5;
+    --ms-ink-muted: #a1a1aa;
+    --ms-primary: #426b50;
+    --ms-primary-hover: #4f7d5e;
+    --ms-primary-soft: #1f3326;
+    --ms-primary-ink: #8fc79d;
+    --ms-on-primary: #ffffff;
+    --ms-accent: #2a2721;
+    --ms-success: #8fc79d;
+    --ms-danger: #f87171;
+    --ms-danger-soft: #3b1414;
   }
 }
 
