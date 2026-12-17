@@ -3,6 +3,7 @@
 import { use, type ReactNode } from "react";
 import { browser } from "react-dom";
 import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useAppState } from "@/lib/data";
 
 /**
@@ -19,15 +20,12 @@ export function ProfileRequired({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div
-      data-testid="profile-invitation"
-      className="flex flex-col items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950"
+    <EmptyState
+      testId="profile-invitation"
+      action={<ButtonLink href="/profile">Заповнити профіль</ButtonLink>}
     >
-      <p className="text-emerald-900 dark:text-emerald-100">
-        Спершу заповніть профіль: без нього MyShape не може розрахувати норму
-        калорій, вести щоденник і показувати прогрес.
-      </p>
-      <ButtonLink href="/profile">Заповнити профіль</ButtonLink>
-    </div>
+      Спершу заповніть профіль: без нього MyShape не може розрахувати норму
+      калорій, вести щоденник і показувати прогрес.
+    </EmptyState>
   );
 }

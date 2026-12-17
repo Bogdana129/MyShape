@@ -27,11 +27,12 @@ MyShape — вебзастосунок для контролю харчуван�
 | `src/app/products/page.tsx` | каталог: пошук продуктів і додавання власних | є (MSH-08, MSH-15) |
 | `src/app/diary/page.tsx` | щоденник: записи дня, підсумок, зміна й видалення; без профілю — запрошення | є (MSH-09 – MSH-11) |
 | `src/app/progress/page.tsx` | журнал зважувань і прогрес до цілі; без профілю — запрошення | є (MSH-12, MSH-13) |
-| `src/components/ui/` | базові компоненти без `"use client"`: `button` (`Button`, `ButtonLink`), `field` (`Input`, `Select`, `FieldError`, `fieldErrorProps`), `card`, `heading` (`PageTitle`, `SectionTitle`), `status-message`, `stat` | є (MSH-17) |
+| `src/components/ui/` | базові компоненти без `"use client"`: `button` (`Button`, `ButtonLink`), `field` (`Input`, `Select`, `FieldError`, `fieldErrorProps`), `card`, `heading` (`PageTitle`, `SectionTitle`), `status-message`, `stat`; стани екрана (розділ «UI States» у `docs/PROJECT_DESIGN.md`): `skeleton`, `empty-state`, `error-state` | є (MSH-17) |
 | `src/components/main-nav.tsx` | навігація між розділами (Головна, Профіль, Каталог, Щоденник, Прогрес); поточний розділ має `aria-current="page"` | є (MSH-05, MSH-15) |
 | `src/components/profile-form.tsx` | клієнтська форма профілю з поясненнями помилок біля полів | є (MSH-06) |
 | `src/components/profile-required.tsx` | показує вміст лише за наявності профілю, інакше запрошення | є (MSH-06) |
-| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді; заглушка, поки читається `localStorage` | є (MSH-06, MSH-07) |
+| `src/components/overview-summary.tsx`, `loading.tsx` | дані профілю й норма на огляді (`OverviewDataLoader` чекає на дані головної); заглушка, поки читається `localStorage` | є (MSH-06, MSH-07) |
+| `src/components/overview-skeleton.tsx`, `overview-error-boundary.tsx` | стани головної: скелетон (Loading) і межа помилок через `catchError` з «Спробувати ще раз» (Error) | є |
 | `src/components/calorie-plan-card.tsx` | BMR, TDEE, режим і норма калорій з профілю | є (MSH-07) |
 | `src/components/products-browser.tsx` | пошук без урахування регістру, фільтр за категорією, порожні стани, список, форма власного продукту | є (MSH-08, MSH-18) |
 | `src/components/diary-view.tsx`, `food-entry-row.tsx` | вибір дати, додавання порції за `docs/FORMS.md` (кнопка «Збереження…», захист від подвійного надсилання, помилка збереження), групи прийомів їжі; зміна й видалення запису | є (MSH-09, MSH-11, MSH-19) |
@@ -41,7 +42,7 @@ MyShape — вебзастосунок для контролю харчуван�
 | `src/types/database.ts` | типи бази Supabase, згенеровані через MCP (див. розділ 4) | є |
 | `src/lib/calories.ts` | розрахунок норми калорій і порцій (чисті функції) | є (MSH-02) |
 | `src/lib/storage.ts` | читання / запис / скидання стану; каталог доповнюється під час читання; екрани напряму не використовують | є (MSH-03, MSH-04) |
-| `src/lib/data.ts` | єдиний шар даних для екранів: `getAppState` / `saveAppState`, хук `useAppState()` (актуальний стан для клієнтських компонентів), геттери сутностей і обчислюваних зведень, мок-записи українською, деморежим `?demo=1` (лише для порожнього сховища) | є (MSH-16) |
+| `src/lib/data.ts` | єдиний шар даних для екранів: `getAppState` / `saveAppState`, хук `useAppState()` (актуальний стан для клієнтських компонентів), геттери сутностей і обчислюваних зведень, мок-записи українською, деморежим `?demo=1` (лише для порожнього сховища); імітація станів `?simulate=` (`slow`, `error`, `empty`) лише в режимі розробки (`empty` — тільки показ через `useAppState`, сховище не змінюється) | є (MSH-16) |
 | `src/lib/catalog.ts` | незмінний початковий каталог (19 продуктів із категоріями), довідник категорій (7) і `mergeCatalog` | є (MSH-04, MSH-18) |
 | `src/lib/id.ts` | `createUuid`: UUID v4 через `crypto.randomUUID`, а поза безпечним контекстом (HTTP за мережевою IP-адресою) — через `crypto.getRandomValues`; усі нові `id` створюються лише ним | є |
 | `src/lib/number-input.ts` | розбір чисел із полів форм (ціле, один знак після коми, кома або крапка) | є (MSH-08) |
@@ -53,6 +54,7 @@ MyShape — вебзастосунок для контролю харчуван�
 | `tests/profile-save-flow.spec.ts` | регресія: збережений профіль, власний продукт і зважування видно на раніше відкритих сторінках без оновлення | є |
 | `tests/msh-19-food-entry-form.spec.ts` | форма «Додати порцію» за критеріями `docs/FORMS.md` | є (MSH-19) |
 | `tests/msh-18-catalog-filters.spec.ts` | пошук, фільтр за категорією, порожні стани каталогу | є (MSH-18) |
+| `tests/home-ui-states.spec.ts` | стани Empty і Error головної, «Спробувати ще раз», `?simulate=` не діє в продакшн-збірці (тест сам збирає її й запускає на порту 3100) | є |
 | `tests/ui-components.spec.ts` | базові компоненти: немає дубльованої розмітки, однакові класи елементів на екранах | є (MSH-17) |
 | `tests/data.spec.ts` | мок-дані, шар даних і деморежим | є (MSH-16) |
 | `tests/navigation.spec.ts` | навігація за Screen Map, підсвічування активного пункту, сторінка 404 | є (MSH-15) |

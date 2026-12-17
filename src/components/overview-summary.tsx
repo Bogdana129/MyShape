@@ -4,7 +4,16 @@ import { use } from "react";
 import { browser } from "react-dom";
 import { CaloriePlanCard } from "@/components/calorie-plan-card";
 import { Card } from "@/components/ui/card";
-import { useAppState } from "@/lib/data";
+import { loadOverviewData, useAppState } from "@/lib/data";
+
+/**
+ * Чекає на дані головного екрана: поки вони завантажуються, Suspense показує
+ * скелетон, а помилку перехоплює межа помилок. Сам нічого не показує.
+ */
+export function OverviewDataLoader() {
+  use(loadOverviewData());
+  return null;
+}
 
 /** Дані профілю й добова норма на огляді. Показується лише всередині ProfileRequired. */
 export function OverviewSummary() {

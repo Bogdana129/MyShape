@@ -252,6 +252,64 @@ function isDemoRequested(): boolean {
 }
 
 /* ------------------------------------------------------------------ */
+/* Імітація станів екрана (лише в режимі розробки)                     */
+/* ------------------------------------------------------------------ */
+
+/** Параметр адреси, що вмикає імітацію стану: `?simulate=slow|error|empty`. */
+export const SIMULATE_QUERY_PARAM = "simulate";
+
+export type Simulation = "slow" | "error" | "empty";
+
+const SIMULATIONS: readonly Simulation[] = ["slow", "error", "empty"];
+
+/** Затримка імітації `?simulate=slow`, мс. */
+const SIMULATED_DELAY_MS = 2000;
+
+/**
+ * Імітація, задана в адресі. Працює лише в браузері й лише при
+ * NODE_ENV === "development"; в інших випадках — null.
+ */
+export function getSimulation(): Simulation | null {
+  if (process.env.NODE_ENV !== "development" || typeof window === "undefined") {
+    return null;
+  }
+  const value = new URLSearchParams(window.location.search).get(SIMULATE_QUERY_PARAM);
+  return SIMULATIONS.find((simulation) => simulation === value) ?? null;
+}
+
+let overviewLoad: { simulation: Simulation | null; promise: Promise<void> } | null = null;
+
+/**
+ * Завантаження даних головного екрана для `use()`: та сама обіцянка, доки
+ * імітація не змінилася. `?simulate=slow` — затримка 2 с, `?simulate=error` —
+ * помилка; інакше обіцянка виконується одразу. Після помилки наступний виклик
+ * починає нову спробу (кнопка «Спробувати ще раз»).
+ */
+export function loadOverviewData(): Promise<void> {
+  const simulation = getSimulation();
+  if (overviewLoad?.simulation === simulation) {
+    return overviewLoad.promise;
+  }
+  const promise = new Promise<void>((resolve, reject) => {
+    if (simulation === "slow") {
+      setTimeout(resolve, SIMULATED_DELAY_MS);
+    } else if (simulation === "error") {
+      reject(new Error("Не вдалося завантажити дані."));
+    } else {
+      resolve();
+    }
+  });
+  const load = { simulation, promise };
+  overviewLoad = load;
+  promise.catch(() => {
+    if (overviewLoad === load) {
+      overviewLoad = null;
+    }
+  });
+  return promise;
+}
+
+/* ------------------------------------------------------------------ */
 /* Отримання й збереження даних екранами                               */
 /* ------------------------------------------------------------------ */
 
@@ -320,13 +378,22 @@ function getAppStateSnapshot(): AppState {
 
 const SERVER_SNAPSHOT: AppState = createEmptyState();
 
+/** Порожній стан для `?simulate=empty`; сховище при цьому не змінюється. */
+const SIMULATED_EMPTY_SNAPSHOT: AppState = createEmptyState();
+
 /**
  * Актуальний стан застосунку для клієнтських компонентів. Оновлюється після
  * кожного saveAppState (і збереження в іншій вкладці), зокрема на сторінках,
- * які Next.js приховав під час переходу і показав знову.
+ * які Next.js приховав під час переходу і показав знову. З `?simulate=empty`
+ * (лише в режимі розробки) показує порожній стан; getAppState і saveAppState
+ * працюють зі справжніми даними.
  */
 export function useAppState(): AppState {
-  return useSyncExternalStore(subscribeAppState, getAppStateSnapshot, () => SERVER_SNAPSHOT);
+  return useSyncExternalStore(
+    subscribeAppState,
+    () => (getSimulation() === "empty" ? SIMULATED_EMPTY_SNAPSHOT : getAppStateSnapshot()),
+    () => SERVER_SNAPSHOT,
+  );
 }
 
 /** Збережений профіль або null. */

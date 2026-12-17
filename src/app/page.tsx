@@ -1,18 +1,22 @@
 import { Suspense } from "react";
-import { Loading } from "@/components/loading";
 import { PageTitle } from "@/components/ui/heading";
-import { OverviewSummary } from "@/components/overview-summary";
+import { OverviewErrorBoundary } from "@/components/overview-error-boundary";
+import { OverviewSkeleton } from "@/components/overview-skeleton";
+import { OverviewDataLoader, OverviewSummary } from "@/components/overview-summary";
 import { ProfileRequired } from "@/components/profile-required";
 
 export default function OverviewPage() {
   return (
     <section className="flex flex-col gap-4">
       <PageTitle>Головна</PageTitle>
-      <Suspense fallback={<Loading />}>
-        <ProfileRequired>
-          <OverviewSummary />
-        </ProfileRequired>
-      </Suspense>
+      <OverviewErrorBoundary>
+        <Suspense fallback={<OverviewSkeleton />}>
+          <OverviewDataLoader />
+          <ProfileRequired>
+            <OverviewSummary />
+          </ProfileRequired>
+        </Suspense>
+      </OverviewErrorBoundary>
     </section>
   );
 }

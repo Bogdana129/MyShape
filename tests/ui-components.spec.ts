@@ -15,6 +15,11 @@ const UI_FILES = [
   "stat.tsx",
 ];
 
+/** Компоненти станів екрана (розділ «UI States» у docs/PROJECT_DESIGN.md). */
+const UI_STATE_FILES = ["skeleton.tsx", "empty-state.tsx", "error-state.tsx"];
+
+const ALL_UI_FILES = [...UI_FILES, ...UI_STATE_FILES];
+
 /** Класи, які до MSH-17 повторювалися в розмітці екранів. */
 const DUPLICATED_MARKUP: { name: string; pattern: RegExp }[] = [
   { name: "основна кнопка", pattern: /bg-emerald-600 px-[34] py-2[^"]*hover:bg-emerald-700/ },
@@ -48,10 +53,10 @@ async function openDemo(page: Page, path: string) {
 }
 
 test.describe("MSH-17. Базові компоненти UI (без браузера)", () => {
-  test("MSH-17.1: у src/components/ui є шість базових компонентів без \"use client\"", () => {
+  test("MSH-17.1: у src/components/ui є дев'ять базових компонентів без \"use client\"", () => {
     const files = readdirSync("src/components/ui");
-    expect(files.sort()).toEqual([...UI_FILES].sort());
-    for (const file of UI_FILES) {
+    expect(files.sort()).toEqual([...ALL_UI_FILES].sort());
+    for (const file of ALL_UI_FILES) {
       const source = readFileSync(join("src/components/ui", file), "utf8");
       // Директива, а не згадка в коментарі.
       expect(source, file).not.toMatch(/^\s*["']use client["'];?\s*$/m);
@@ -74,6 +79,10 @@ test.describe("MSH-17. Базові компоненти UI (без браузе
     for (const uiModule of ["button", "field", "card", "heading", "status-message", "stat"]) {
       const users = sources.filter((source) => source.includes(`@/components/ui/${uiModule}"`));
       expect(users.length, uiModule).toBeGreaterThanOrEqual(2);
+    }
+    for (const uiModule of ["skeleton", "empty-state", "error-state"]) {
+      const users = sources.filter((source) => source.includes(`@/components/ui/${uiModule}"`));
+      expect(users.length, uiModule).toBeGreaterThanOrEqual(1);
     }
   });
 });
