@@ -11,7 +11,6 @@ import {
   createFoodEntry,
   deleteFoodEntry,
   entriesForDate,
-  summarizeDay,
   updateFoodEntry,
   validateFoodEntryForm,
   type FoodEntryChanges,
@@ -20,9 +19,8 @@ import {
 } from "@/lib/diary";
 import { DaySummary } from "@/components/day-summary";
 import { FoodEntryRow } from "@/components/food-entry-row";
-import { calculateCaloriePlan } from "@/lib/calories";
 import { toLocalDateString } from "@/lib/date";
-import { getAppState, saveAppState, useAppState } from "@/lib/data";
+import { getAppState, saveAppState, selectDailySummary, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -54,9 +52,7 @@ export function DiaryView() {
   const savingRef = useRef(false);
 
   const dayEntries = entriesForDate(state.foodEntries, date);
-  const summary = state.profile
-    ? summarizeDay(state.foodEntries, date, calculateCaloriePlan(state.profile).targetCalories)
-    : null;
+  const summary = selectDailySummary(state, date);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

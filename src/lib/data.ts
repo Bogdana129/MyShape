@@ -429,21 +429,24 @@ export function getCaloriePlan(storage?: Storage | null): CaloriePlan | null {
   return profile ? calculateCaloriePlan(profile) : null;
 }
 
+/** Підсумок дня `date` зі стану (наприклад, з useAppState); без профілю — null. */
+export function selectDailySummary(state: AppState, date: string): DailySummary | null {
+  return state.profile
+    ? summarizeDay(state.foodEntries, date, calculateCaloriePlan(state.profile).targetCalories)
+    : null;
+}
+
+/** Прогрес до цільової ваги зі стану (наприклад, з useAppState); без профілю — null. */
+export function selectWeightProgress(state: AppState): WeightProgress | null {
+  return state.profile ? calculateWeightProgress(state.profile, state.weightEntries) : null;
+}
+
 /** Підсумок дня `date`; без профілю — null. */
 export function getDailySummary(date: string, storage?: Storage | null): DailySummary | null {
-  const state = getAppState(storage);
-  if (!state.profile) {
-    return null;
-  }
-  return summarizeDay(
-    state.foodEntries,
-    date,
-    calculateCaloriePlan(state.profile).targetCalories,
-  );
+  return selectDailySummary(getAppState(storage), date);
 }
 
 /** Прогрес до цільової ваги; без профілю — null. */
 export function getWeightProgress(storage?: Storage | null): WeightProgress | null {
-  const state = getAppState(storage);
-  return state.profile ? calculateWeightProgress(state.profile, state.weightEntries) : null;
+  return selectWeightProgress(getAppState(storage));
 }

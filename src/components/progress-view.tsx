@@ -3,10 +3,9 @@
 import { use, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { toLocalDateString } from "@/lib/date";
-import { getAppState, saveAppState, useAppState } from "@/lib/data";
+import { getAppState, saveAppState, selectWeightProgress, useAppState } from "@/lib/data";
 import { WeightProgressCard } from "@/components/weight-progress-card";
 import {
-  calculateWeightProgress,
   formatDate,
   saveWeightEntry,
   sortWeightEntries,
@@ -30,9 +29,7 @@ export function ProgressView() {
   const [saved, setSaved] = useState(false);
 
   const entries = sortWeightEntries(state.weightEntries);
-  const progress = state.profile
-    ? calculateWeightProgress(state.profile, state.weightEntries)
-    : null;
+  const progress = selectWeightProgress(state);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
