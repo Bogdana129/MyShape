@@ -1,8 +1,7 @@
-import { calculateCaloriePlan } from "@/lib/calories";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/heading";
 import { Stat } from "@/components/ui/stat";
-import type { CalorieAdjustment, UserProfile } from "@/types/domain";
+import type { CalorieAdjustment, CaloriePlan } from "@/types/domain";
 
 const ADJUSTMENT_LABELS: Record<CalorieAdjustment, string> = {
   deficit: "дефіцит",
@@ -10,10 +9,8 @@ const ADJUSTMENT_LABELS: Record<CalorieAdjustment, string> = {
   surplus: "профіцит",
 };
 
-/** Добова норма, розрахована з профілю. Показується лише за наявності профілю. */
-export function CaloriePlanCard({ profile }: { profile: UserProfile }) {
-  const plan = calculateCaloriePlan(profile);
-
+/** Подання добової норми: показує готовий розрахунок і нічого не рахує. */
+export function CaloriePlanCard({ plan }: { plan: CaloriePlan }) {
   const rows = [
     { label: "Базовий обмін (BMR)", value: `${plan.bmr} ккал`, testId: "plan-bmr" },
     { label: "Добова витрата (TDEE)", value: `${plan.tdee} ккал`, testId: "plan-tdee" },

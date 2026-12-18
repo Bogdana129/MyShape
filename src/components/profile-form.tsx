@@ -12,6 +12,7 @@ import {
   type ProfileFormValues,
 } from "@/lib/profile";
 import { CaloriePlanCard } from "@/components/calorie-plan-card";
+import { calculateCaloriePlan } from "@/lib/calories";
 import { getAppState, saveAppState, useAppState } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Select, fieldErrorProps } from "@/components/ui/field";
@@ -75,7 +76,7 @@ export function ProfileForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      {savedProfile && <CaloriePlanCard profile={savedProfile} />}
+      {savedProfile && <CaloriePlanCard plan={calculateCaloriePlan(savedProfile)} />}
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
         {!savedProfile && (
           <p className="rounded-md bg-emerald-50 p-3 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
